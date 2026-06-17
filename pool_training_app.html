@@ -1,0 +1,2145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Pool Tracker</title>
+	<title>Pool Training Centre</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Sora:wght@700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+	<style>
+		html, body {
+			margin: 0;
+			min-height: 100%;
+			color: #f2f8f4;
+			font-family: "Manrope", "Segoe UI", sans-serif;
+			background:
+				radial-gradient(80rem 45rem at -10% -15%, rgba(81, 211, 191, 0.2), transparent 55%),
+				radial-gradient(50rem 40rem at 120% 100%, rgba(159, 232, 112, 0.22), transparent 50%),
+				linear-gradient(145deg, #0e1a1c, #1f2f32);
+			overflow-x: hidden;
+		}
+
+		body::before,
+		body::after {
+			content: "";
+			position: fixed;
+			width: 38vmax;
+			height: 38vmax;
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			border-radius: 999px;
+			pointer-events: none;
+			z-index: 0;
+			animation: drift 18s ease-in-out infinite;
+		}
+
+		body::before {
+			top: -14vmax;
+			left: -10vmax;
+		}
+
+		body::after {
+			right: -12vmax;
+			bottom: -16vmax;
+			animation-delay: -8s;
+		}
+
+		@keyframes drift {
+			0%, 100% { transform: translateY(0) scale(1); }
+			50% { transform: translateY(-14px) scale(1.04); }
+		}
+
+		button, input, textarea {
+			font: inherit;
+		}
+
+		#app-root {
+			min-height: 100vh;
+			position: relative;
+			z-index: 1;
+		}
+
+		body.auth-locked {
+			overflow: hidden;
+		}
+
+		.auth-shell {
+			min-height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 24px;
+		}
+
+		.auth-wrap {
+			width: 100%;
+			max-width: 460px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 14px;
+		}
+
+		.auth-brand {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 8px;
+			text-align: center;
+		}
+
+		.auth-logo {
+			width: 180px;
+			max-width: 52vw;
+			height: auto;
+			display: block;
+		}
+
+		.auth-name {
+			font-family: "Sora", "Segoe UI", sans-serif;
+			font-size: 24px;
+			font-weight: 800;
+			letter-spacing: -0.03em;
+			color: #f2f8f4;
+		}
+
+		.auth-sub {
+			font-size: 14px;
+			color: rgba(184, 203, 192, 0.72);
+		}
+
+		.auth-card {
+			width: 100%;
+			background: rgba(12, 20, 22, 0.88);
+			border: 1px solid rgba(171, 214, 189, 0.22);
+			border-radius: 20px;
+			padding: 22px;
+			box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
+		}
+
+		.auth-tabs {
+			display: flex;
+			gap: 4px;
+			padding: 4px;
+			border-radius: 12px;
+			background: rgba(31, 47, 50, 0.9);
+			margin-bottom: 14px;
+		}
+
+		.auth-tab {
+			flex: 1;
+			border: none;
+			background: transparent;
+			border-radius: 10px;
+			padding: 10px 12px;
+			font-size: 14px;
+			font-weight: 700;
+			cursor: pointer;
+			color: rgba(184, 203, 192, 0.72);
+		}
+
+		.auth-tab.active {
+			background: #1f2f32;
+			color: #f2f8f4;
+			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+		}
+
+		.auth-field {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			margin-bottom: 10px;
+		}
+
+		.auth-field label {
+			font-family: "DM Mono", monospace;
+			font-size: 10px;
+			letter-spacing: 0.22em;
+			color: #51d3bf;
+			text-transform: uppercase;
+		}
+
+		.auth-field input {
+			background: #1f2f32;
+			border: 1px solid rgba(171, 214, 189, 0.22);
+			border-radius: 10px;
+			color: #f2f8f4;
+			padding: 12px 14px;
+		}
+
+		.pin-dots {
+			display: flex;
+			justify-content: center;
+			gap: 12px;
+			margin: 12px 0 16px;
+		}
+
+		.pin-dot {
+			width: 13px;
+			height: 13px;
+			border-radius: 999px;
+			border: 1px solid rgba(171, 214, 189, 0.28);
+			background: transparent;
+		}
+
+		.pin-dot.on {
+			background: #51d3bf;
+			border-color: transparent;
+		}
+
+		.pin-grid {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 10px;
+		}
+
+		.pin-key {
+			padding: 14px 10px;
+			border-radius: 12px;
+			border: 1px solid rgba(171, 214, 189, 0.22);
+			background: #1f2f32;
+			cursor: pointer;
+			font-weight: 800;
+			font-size: 18px;
+			font-family: "DM Mono", monospace;
+			color: #f2f8f4;
+		}
+
+		.pin-key:hover {
+			border-color: rgba(81, 211, 191, 0.55);
+		}
+
+		.auth-error {
+			border: 1px solid rgba(255, 107, 107, 0.35);
+			background: rgba(255, 107, 107, 0.12);
+			color: #ffd5d5;
+			border-radius: 10px;
+			padding: 10px 12px;
+			font-size: 13px;
+			margin-top: 10px;
+		}
+
+		.auth-row {
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+			margin-top: 12px;
+		}
+
+		.auth-row .btn {
+			flex: 1;
+		}
+
+		@media (max-width: 520px) {
+			.auth-shell {
+				padding: 16px;
+			}
+
+			.auth-card {
+				padding: 18px;
+			}
+		}
+
+		@media (min-width: 1100px) {
+			[style*="max-width: 420px"] {
+				max-width: 560px !important;
+			}
+
+			[style*="max-width: 500px"] {
+				max-width: 620px !important;
+			}
+
+			[style*="max-width: 640px"] {
+				max-width: 1120px !important;
+			}
+
+			[style*="padding: 12px 18px"] {
+				padding: 16px 28px !important;
+			}
+
+			[style*="padding: 18px 16px"] {
+				padding: 26px 24px !important;
+			}
+
+			[style*="font-size: 9px"] {
+				font-size: 12px !important;
+			}
+
+			[style*="font-size: 10px"] {
+				font-size: 13px !important;
+			}
+
+			[style*="font-size: 11px"] {
+				font-size: 14px !important;
+			}
+
+			[style*="font-size: 12px"] {
+				font-size: 15px !important;
+			}
+
+			[style*="font-size: 13px"] {
+				font-size: 17px !important;
+			}
+
+			[style*="font-size: 14px"] {
+				font-size: 18px !important;
+			}
+
+			[style*="font-size: 15px"] {
+				font-size: 19px !important;
+			}
+
+			[style*="font-size: 18px"] {
+				font-size: 26px !important;
+			}
+
+			[style*="font-size: 20px"] {
+				font-size: 28px !important;
+			}
+
+			[style*="font-size: 22px"] {
+				font-size: 32px !important;
+			}
+
+			[style*="font-size: 24px"] {
+				font-size: 34px !important;
+			}
+
+			[style*="font-size: 34px"] {
+				font-size: 48px !important;
+			}
+		}
+	</style>
+</head>
+<body>
+	<div id="app-root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/15.1.0/react.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/15.1.0/react-dom.min.js"></script>
+<script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+	<script>
+		window.storage = {
+			async get(key) {
+				const value = localStorage.getItem(key);
+				return value === null ? null : { value };
+			},
+			async set(key, value) {
+				localStorage.setItem(key, value);
+			}
+		};
+	</script>
+
+	<script type="text/babel">
+		const { useState, useEffect } = React;
+
+		function GlyphIcon({ glyph, size = 16, color = 'currentColor' }) {
+			return (
+				<span
+					aria-hidden="true"
+					style={{
+						display: 'inline-flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+						width: size,
+						height: size,
+						fontSize: size,
+						lineHeight: 1,
+						color
+					}}
+				>
+					{glyph}
+				</span>
+			);
+		}
+
+		const Target = (props) => <GlyphIcon {...props} glyph="◎" />;
+		const Calendar = (props) => <GlyphIcon {...props} glyph="◫" />;
+		const TrendingUp = (props) => <GlyphIcon {...props} glyph="↗" />;
+		const Check = (props) => <GlyphIcon {...props} glyph="✓" />;
+		const ChevronDown = (props) => <GlyphIcon {...props} glyph="▾" />;
+		const ChevronUp = (props) => <GlyphIcon {...props} glyph="▴" />;
+		const ChevronRight = (props) => <GlyphIcon {...props} glyph="▸" />;
+		const X = (props) => <GlyphIcon {...props} glyph="✕" />;
+		const Home = (props) => <GlyphIcon {...props} glyph="⌂" />;
+		const Flame = (props) => <GlyphIcon {...props} glyph="✦" />;
+		const Award = (props) => <GlyphIcon {...props} glyph="◈" />;
+
+		const AUTH_SESSION_KEY = 'pool-training-auth-session';
+		let authSupabase = null;
+
+		function isJwtExpiredError(status, message = '') {
+			const msg = String(message || '').toLowerCase();
+			return status === 401 || /jwt.*expired|expired.*jwt|token.*expired|invalid jwt/.test(msg);
+		}
+
+		function createAuthClient(url, key) {
+			if (!window.supabase) return null;
+			return window.supabase.createClient(String(url || '').replace(/\/$/, ''), String(key || ''), {
+				auth: { persistSession: false }
+			});
+		}
+
+		async function authRpc(fnName, args = {}) {
+			if (!authSupabase) return { data: null, error: { message: 'Supabase is not configured.' } };
+			try {
+				const runRpc = async () => {
+					const res = await fetch(`${authSupabase.supabaseUrl}/rest/v1/rpc/${fnName}`, {
+						method: 'POST',
+						headers: {
+							'apikey': authSupabase.supabaseKey,
+							'Authorization': `Bearer ${authSupabase.session?.access_token || authSupabase.supabaseKey}`,
+							'Content-Type': 'application/json'
+						},
+						body: JSON.stringify(args || {})
+					});
+					const text = await res.text();
+					let data = null;
+					try { data = text ? JSON.parse(text) : null; } catch (_) {}
+					return {
+						ok: res.ok,
+						status: res.status,
+						data,
+						message: data?.message || data?.hint || res.statusText
+					};
+				};
+				let out = await runRpc();
+				if (!out.ok && authSupabase.session?.refresh_token && isJwtExpiredError(out.status, out.message)) {
+					const { error: refreshError } = await authSupabase.client.auth.refreshSession();
+					if (!refreshError) out = await runRpc();
+				}
+				if (!out.ok) return { data: null, error: { message: out.message } };
+				return { data: out.data, error: null };
+			} catch (e) {
+				return { data: null, error: { message: e.message || 'RPC failed' } };
+			}
+		}
+
+		async function authRestoreSession() {
+			if (!authSupabase?.client) return false;
+			try {
+				const raw = localStorage.getItem(AUTH_SESSION_KEY);
+				if (!raw) return false;
+				const saved = JSON.parse(raw);
+				if (!saved?.access_token || !saved?.refresh_token) return false;
+				const { data, error } = await authSupabase.client.auth.setSession({
+					access_token: saved.access_token,
+					refresh_token: saved.refresh_token
+				});
+				if (error || !data?.session?.access_token) {
+					localStorage.removeItem(AUTH_SESSION_KEY);
+					return false;
+				}
+				authSupabase.session = data.session;
+				return true;
+			} catch (_) {
+				localStorage.removeItem(AUTH_SESSION_KEY);
+				return false;
+			}
+		}
+
+		async function authSaveSession() {
+			if (!authSupabase?.client) return;
+			try {
+				const { data } = await authSupabase.client.auth.getSession();
+				if (data?.session?.access_token && data?.session?.refresh_token) {
+					localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(data.session));
+					authSupabase.session = data.session;
+				} else {
+					localStorage.removeItem(AUTH_SESSION_KEY);
+				}
+			} catch (_) {
+				localStorage.removeItem(AUTH_SESSION_KEY);
+			}
+		}
+
+		async function authClearSession() {
+			localStorage.removeItem(AUTH_SESSION_KEY);
+			authSupabase.session = null;
+			if (authSupabase?.client) {
+				try { await authSupabase.client.auth.signOut(); } catch (_) {}
+			}
+		}
+
+		const C = {
+			bg: '#0e1a1c', panel: 'rgba(12, 20, 22, 0.88)', felt: '#1f2f32', feltBr: '#2a3f42',
+			chalk: '#f2f8f4', dim: 'rgba(184,203,192,0.65)', dimLess: '#b8cbc0',
+			gold: '#51d3bf', goldBr: '#9de8df', goldDim: 'rgba(81,211,191,0.18)',
+			blue: '#9fe870', green: '#9fe870', red: '#ff6b6b',
+			border: 'rgba(171,214,189,0.22)',
+			serif: "'Sora', 'Segoe UI', sans-serif",
+			sans: "'Manrope', 'Segoe UI', sans-serif",
+			mono: "'DM Mono', monospace",
+		};
+
+		const PHASES = [
+			{
+				id: 1, name: 'The Foundation', tag: 'Technical Overhaul', weeks: [1, 26], color: C.gold,
+				description: 'Build the base. Technique before tactics. 70% of table time is drills — not games.',
+				weekSessions: [
+					{ label: 'Session 1', focus: 'Technical Drills', note: '15 min warmup → 60 min drills (one focus) → 15 min match sim. Measure scores every session.' },
+					{ label: 'Session 2', focus: 'Technique + Patterns', note: '20 min specific technique element → 70 min positional pattern drills with planned cue ball zones.' },
+					{ label: 'Session 3', focus: 'Match Play', note: 'Full frames under full pre-shot routine. Call safety plays out loud. Journal the match after.' },
+					{ label: 'Daily Home', focus: 'Mirror Work (15 min)', note: 'Stance drill, delivery stroke, pre-shot routine. No table needed — this is free training.' },
+				],
+				quarters: [
+					{
+						id: 'q1', label: 'Q1 — Months 1–3', weeks: [1, 13], focus: 'Technique baseline · coaching session #1',
+						milestones: ['Video technique reviewed — side and behind', 'Maintenance drills baselined (clock, stop shot)', 'Pre-shot routine consistent under club pressure', 'Coaching session #1 completed'],
+						months: [
+							{ n: 1, goal: 'Baseline every drill score. Video technique from side and behind. Identify stance issues.' },
+							{ n: 2, goal: 'Clock Drill avg 8+/12. Stop Shot 90%+. Pre-shot routine automatic — never skip a step.' },
+							{ n: 3, goal: 'L-Shape Pattern added to rotation. Written technique notes from coaching session #1 done.' },
+						]
+					},
+					{
+						id: 'q2', label: 'Q2 — Months 4–6', weeks: [14, 26], focus: 'All 8 drills · first tournament · league joined',
+						milestones: ['All 8 drills tracked weekly with scores', 'Strongest local league joined', 'First open tournament entered', 'Clock Drill avg 9+/12'],
+						months: [
+							{ n: 4, goal: 'Long Straight 60%+. Join the strongest local league you can reach. Commit to the schedule.' },
+							{ n: 5, goal: 'All 8 drills in rotation. Video match analysis started — identify 3 pressure breakdown points.' },
+							{ n: 6, goal: 'Enter first open tournament. Coaching session #2: tournament play review and debrief.' },
+						]
+					}
+				]
+			},
+			{
+				id: 2, name: 'Competitive Exposure', tag: 'Ranking & Leagues', weeks: [27, 78], color: '#5aaeff',
+				description: 'Expose your game to real pressure. Every tournament loss is data. Safety play becomes a weapon — not a fallback.',
+				weekSessions: [
+					{ label: 'Session 1', focus: 'Technical Drills', note: 'Uplift drills + 1 maintenance baseline check. Compare scores to previous session.' },
+					{ label: 'Session 2', focus: 'Safety & Strategy', note: 'Safety circuit, kicking, snooker building. Decision-making is the measure — not execution.' },
+					{ label: 'Session 3', focus: 'Match Play', note: 'Competitive frames against your strongest available training partner. Full conditions. Journal every match.' },
+					{ label: 'Competition', focus: 'League / Tournament', note: 'Every available ranking event — enter all of them. Losses are data. Never skip a ranking event.' },
+					{ label: 'Daily Home', focus: 'Mental Reps (15 min)', note: 'Pattern visualisation, match journal review, pre-shot routine walkthrough.' },
+				],
+				quarters: [
+					{
+						id: 'q3', label: 'Q3 — Months 7–9', weeks: [27, 39], focus: 'Safety mastery · state ranking entry · money matches',
+						milestones: ['Registered with Billiards & Snooker NSW / Blackball association', 'Safety Circuit avg under 30cm', 'Match journal 10+ entries logged', 'Money match practice started (small stakes)'],
+						months: [
+							{ n: 7, goal: 'Safety Circuit avg under 30cm. Register with state association. Find the ranking structure.' },
+							{ n: 8, goal: 'Coaching #3 — tactical focus. Begin money match practice: real pressure, small financial stake.' },
+							{ n: 9, goal: 'Systematic review of all tournament losses. Name 3 specific weaknesses. Design drills for them.' },
+						]
+					},
+					{
+						id: 'q4', label: 'Q4 — Months 10–12', weeks: [40, 52], focus: 'Pressure practice · Year 1 full review',
+						milestones: ['Pressure Pot 70%+ consistently', 'Year 1 honest review complete', 'Year 2 ranking target set', 'Match journal 20+ entries reviewed for patterns'],
+						months: [
+							{ n: 10, goal: 'Pressure Pot 70%+. Identify recurring breakdown patterns from match journal.' },
+							{ n: 11, goal: 'Pattern recognition: scan for full sequence before every visit in all practice games.' },
+							{ n: 12, goal: 'Year 1 review: compare all drill scores vs baseline. Set Year 2 ranking target. Book coach.' },
+						]
+					},
+					{
+						id: 'q5', label: 'Q5 — Months 13–15', weeks: [53, 65], focus: 'Tactical elevation · first state-level event',
+						milestones: ['Safety chosen proactively — not only when stuck', 'First state ranking event entered and played', 'Coaching session on state-level gaps done', 'L-Shape completion rate 65%+'],
+						months: [
+							{ n: 13, goal: 'Safety play chosen proactively in all practice matches — not only as last resort.' },
+							{ n: 14, goal: 'First state-level ranking event. Debrief every single match on video with notes.' },
+							{ n: 15, goal: 'Coaching session specifically on gaps identified at state-level tournament.' },
+						]
+					},
+					{
+						id: 'q6', label: 'Q6 — Months 16–18', weeks: [66, 78], focus: 'Training partner · consolidation · Year 2 review',
+						milestones: ['Training partner established — cost-sharing 3× per week', '6+ ranking events played this year', 'Consistent state-level standard assessed honestly', 'Year 3 plan drafted'],
+						months: [
+							{ n: 16, goal: 'Enter every available ranking event this quarter without exception.' },
+							{ n: 17, goal: 'Training partnership locked in: one serious player, shared table costs, 3× weekly.' },
+							{ n: 18, goal: 'Year 2 review. Identify top 2 weaknesses for Year 3 targeting. Book coach.' },
+						]
+					}
+				]
+			},
+			{
+				id: 3, name: 'Elite Contention', tag: 'State & National Push', weeks: [79, 156], color: '#e8cc80',
+				description: 'Challenge the best. Interstate travel. National qualifiers. The game within the game.',
+				weekSessions: [
+					{ label: 'Session 1', focus: 'Technical + Safety', note: 'Uplift drills targeting national-level gaps. Advanced safety circuit — snooker building and escape.' },
+					{ label: 'Session 2', focus: 'Match Simulation', note: 'Full frames against best available player. Debrief every frame on video. No comfortable matches.' },
+					{ label: 'Session 3', focus: 'Competition Prep', note: 'Break practice, pattern sets for likely tournament scenarios. Pressure Pot with real stakes.' },
+					{ label: 'Competition', focus: 'Ranking / National', note: 'Ranked events, interstate tournaments, national qualifiers. Travel budget is committed.' },
+					{ label: 'Daily Home', focus: 'Elite Mental (20 min)', note: 'National-level scenario visualisation, match journal, reset ritual practice.' },
+				],
+				quarters: [
+					{
+						id: 'q7', label: 'Q7 — Months 19–21', weeks: [79, 91], focus: 'First interstate event · team competition',
+						milestones: ['First interstate event played and debriefed', 'Team competition joined — state or national', 'Snooker build and escape at reliable standard', 'National schedule mapped for the year'],
+						months: [
+							{ n: 19, goal: 'Set interstate event budget. Map the full national schedule for the year. Commit to it.' },
+							{ n: 20, goal: 'Snooker building and escaping to reliable standard. Safety play like chess — always.' },
+							{ n: 21, goal: 'First interstate event. Debrief every match with coach or training partner.' },
+						]
+					},
+					{
+						id: 'q8', label: 'Q8 — Months 22–24', weeks: [92, 104], focus: 'National qualifier · team events · Year 2 review',
+						milestones: ['Year 2 review complete and documented', 'National qualifier entered', 'Challenging top club players consistently', 'Video library: 10+ matches reviewed'],
+						months: [
+							{ n: 22, goal: 'Join state or national team competition event.' },
+							{ n: 23, goal: 'Video analysis of every tournament match. Build personal pattern library — your go-to sequences.' },
+							{ n: 24, goal: 'Year 2 review. Honest question: are you consistently challenging top NSW players now?' },
+						]
+					},
+					{
+						id: 'q9', label: 'Q9 — Months 25–27', weeks: [105, 117], focus: 'National qualifiers · elite coaching',
+						milestones: ['National qualifier entered — result documented', '2 coaching sessions this quarter', 'Clock Drill 11+/12 consistently', 'All 8 drills at or above target range'],
+						months: [
+							{ n: 25, goal: 'Enter national qualifier. Accept losses — you are learning the standard now.' },
+							{ n: 26, goal: 'Two coaching sessions this quarter — national-level gaps only. Nothing else.' },
+							{ n: 27, goal: 'Clock Drill 11+/12 consistently. All 8 drills at or above their target range.' },
+						]
+					},
+					{
+						id: 'q10', label: 'Q10 — Months 28–30', weeks: [118, 130], focus: 'Australian Blackball Champs · pressure mastery',
+						milestones: ['Australian Blackball Championships attended or entered', 'Pressure practice weekly with real stakes', 'National champion game studied in depth', 'Mid Year 3 review done'],
+						months: [
+							{ n: 28, goal: 'Study national champion matches — safety patterns, break choice, positional differences vs your game.' },
+							{ n: 29, goal: 'Australian Blackball Championships — enter or attend. Elite exposure is training.' },
+							{ n: 30, goal: 'Mid Year 3 review: are you consistently challenging top NSW players?' },
+						]
+					},
+					{
+						id: 'q11', label: 'Q11 — Months 31–33', weeks: [131, 143], focus: 'Reset ritual · gap analysis · tournament travel',
+						milestones: ['Mental reset ritual tested under genuine pressure', 'Tournament travel budget committed for final quarter', 'Honest national-level gap analysis written', 'Every NSW ranking event entered this quarter'],
+						months: [
+							{ n: 31, goal: 'Weekly pressure practice — money games against highest-ranked players you can access.' },
+							{ n: 32, goal: 'Mental reset ritual: locked in and tested repeatedly under genuine tournament pressure.' },
+							{ n: 33, goal: 'Final quarter travel budget allocated. Commit to every major event remaining.' },
+						]
+					},
+					{
+						id: 'q12', label: 'Q12 — Months 34–36', weeks: [144, 156], focus: 'Maximum events · 3-year review',
+						milestones: ['Every available NSW ranking event entered', 'Honest national-level self-assessment written', '3-Year journey celebrated and documented', 'Next 3-year chapter written'],
+						months: [
+							{ n: 34, goal: 'Honest gap analysis: precisely where do you sit vs national standard? Be specific.' },
+							{ n: 35, goal: 'Every available NSW ranking event this quarter. Maximum competitive exposure.' },
+							{ n: 36, goal: '3-Year review: celebrate the journey. Write your next chapter.' },
+						]
+					}
+				]
+			}
+		];
+
+		const DRILLS = [
+			{ id: 'clock', name: 'Clock Drill', type: 'maint', phase: 1, target: 'Consistency & touch', goal: '9+/12 avg — drop of 3 signals regression', max: 12, warn: 9, great: 11, desc: '12 balls at varying angles and distances to 3 pockets. Reset cue ball to centre after each pot. Run in sequence — score out of 12. Rolling avg of 4+ sessions is your baseline. A drop of 3+ points means skill is regressing and uplift work is needed.', how: '4 balls per pocket at near/mid distances, varying angles. Reset CB each time. Pot all 12 in sequence. Do not skip — score every rep.' },
+			{ id: 'stop-shot', name: 'Stop Shot Line', type: 'maint', phase: 1, target: 'Cue action & stun', goal: '9+/10 — fundamental calibration check', max: 10, warn: 9, great: 10, desc: '10 stop shots at increasing distances along the centre line. The cue ball must stop dead or within one ball-width of the contact point. This drills pure delivery — wrist, elbow, follow-through. If scores drop, your technique is the culprit.', how: 'Place 10 balls at increasing distances on centre line. Strike each with stop shot — CB stops within 1 ball width. Score /10. Any drop is a signal.' },
+			{ id: 'triangle', name: 'Triangle Run', type: 'maint', phase: 1, target: 'Pattern fluency', goal: '3+ consecutive clearances regularly', max: 10, warn: 3, great: 5, desc: 'Clear 3 balls set in a triangle formation, controlling cue ball to a planned position after each pot. Count consecutive full clearances. This builds pattern fluency — the automatic reading of simple 3-ball sets.', how: 'Set 3 balls in triangle. Clear all 3 with CB ending in planned zone each time. Count consecutive completions without breaking the run.' },
+			{ id: 'long-straight', name: 'Long Straight', type: 'uplift', phase: 1, target: 'Accuracy & nerve', goal: '60–70% — if higher, extend the distance', max: 10, warn: 6, great: 8, desc: '10 long straight pots from increasing distances. If you are consistently above 70%, the ball is too close — extend the distance. This builds the precise delivery required for long pots under pressure. The challenge here is not the shot, it is the nerve.', how: 'Mark a starting position on centre line. Pot 10 balls. Score /10. If >70% consistently, move ball further. If <50%, shorten distance until you build confidence.' },
+			{ id: 'l-shape', name: 'L-Shape Pattern', type: 'uplift', phase: 1, target: 'Cue ball position', goal: '50–65% full completion — tighten zones if above 70%', max: 10, warn: 5, great: 7, desc: '3-ball L-shape sequence. Score 1 point per position zone reached, 3 points for full completion. Track full completions per 10 runs. The challenge is not the potting — it is landing the cue ball in each zone. This is the drill that separates good potters from good players.', how: 'Set 3 balls in L shape. Pot ball 1 → reach Zone A. Pot ball 2 → reach Zone B. Pot ball 3 → reach Zone C. Score: 3pts for full completion, 1pt per zone. Track full completions /10.' },
+			{ id: 'break-box', name: 'Break Box', type: 'uplift', phase: 1, target: 'Break mechanics', goal: 'Track avg balls pocketed per break — trend upward over weeks', max: 15, warn: 3, great: 5, desc: 'Rack all 15 balls and break. Count balls pocketed on the break. Also note: did the cue ball stay in the centre third of the table? (Y/N). Track your average across sessions. A rising average means your break mechanics and cue ball control are both improving.', how: '10 break attempts per session. Score: balls pocketed per break (0-15). Note cue ball position after each break. Track avg over sessions.' },
+			{ id: 'safety-circuit', name: 'Safety Circuit', type: 'uplift', phase: 2, target: 'Safety strategy — lower score is better', goal: 'Avg distance from top cushion < 20cm (lower = better)', max: 100, warn: 30, great: 15, reverse: true, desc: 'Object ball frozen to the bottom cushion. Cue ball near top cushion. Strike OB with half-ball contact — OB should travel up the table into the top-cushion safety zone. Measure distance from top cushion in cm after each attempt. Track your average across 10 attempts per session. Shrinking average = improvement.', how: 'OB frozen to bottom cushion centre. CB near top cushion. Half-ball contact — OB travels to top cushion zone. Measure OB distance from top cushion (cm). 10 attempts, track avg.' },
+			{ id: 'pressure-pot', name: 'Pressure Pot', type: 'uplift', phase: 2, target: 'Execution under stakes', goal: '7+/10 — add a financial stake to increase pressure genuinely', max: 10, warn: 7, great: 9, desc: 'A difficult pot angle — chosen for difficulty, not comfort — with a consequence for missing. Even $1 per miss to a training partner creates genuine pressure. This is the closest simulation of tournament nerves that you can get in practice. The goal is to be comfortable being uncomfortable.', how: 'Choose a challenging pot angle. Set consequence: $1 to training partner per miss (or similar). 10 attempts. Score /10. Add stakes over time. Track across sessions.' },
+		];
+
+		const HOME = [
+			{ id: 'stance', name: 'Stance Mirror Drill', time: '10 min', desc: 'Mark foot positions with tape on the floor. Set up your stance, take 3 practice strokes, check alignment in mirror. Reset and repeat 15 times. You will see things you cannot feel.' },
+			{ id: 'delivery', name: 'Delivery Stroke Drill', time: '10 min', desc: 'Rest bridge hand on back of a chair at table height. Practice delivery stroke slowly — focus on elbow hinge, passive wrist, level cue, 6-8 inch follow-through. 20 reps. Remove the distraction of a cue ball to feel the mechanics.' },
+			{ id: 'routine', name: 'Pre-Shot Routine', time: '5 min', desc: 'Walk through your full routine in your lounge room. Approach from behind, address, grip, bridge, 3 practice strokes, delivery. 20 reps. Make it so automatic you never think about it at the table.' },
+			{ id: 'viz', name: 'Pattern Visualisation', time: '10 min', desc: 'Close your eyes. Visualise 3–4 familiar positional sequences in full detail. Each shot, each cue ball path, each landing zone. Do it slowly. Your brain cannot tell the difference.' },
+		];
+
+		const GAME_FORMATS = {
+			'uk-pool': {
+				name: 'Ultimate Pool',
+				identity: 'International-rules English pool: controlled patterns, tactical pressure, and exact cue-ball work under modern professional rules.',
+				keyTransfer: 'Best transfer out: pattern control in traffic, short-route cue-ball accuracy, and disciplined decision-making under pressure.',
+				profile: { table: 'Compact', pockets: 'Moderate', style: 'Tactical' },
+				rules: ['International Ultimate Pool rules reward controlled offense, tactical patience, and precise foul management.', 'You still clear your group and finish on the black, but decision making is shaped by pro-level international rule interpretation rather than Blackball federation rules.', 'Containment, first-error punishment, and short-race momentum remain central because layouts stay crowded and mistakes are exposed quickly.'],
+				equipment: ['English-style table with smaller playing area and tighter working space.', 'Smaller balls encourage precise short-route cue-ball control.', 'Compact geometry makes clusters, blockers, and nudges a constant feature.'],
+				ruleVariants: ['Ultimate Pool international rules should be treated as distinct from English Blackball rules, especially around foul outcomes, tactical choices, and table-control consequences.', 'Local pub or league house rules can still drift from televised Ultimate Pool standards, so train to the exact rules you expect to play under.'],
+				carry: ['Pattern discipline in traffic', 'Strong containment safety instinct', 'Reliable small-area cue-ball control', 'Endgame composure when the table is cluttered'],
+				maintenance: ['Keep one Ultimate Pool session each week so your international-rules instincts and cluster management stay sharp.', 'Review 2-3 racks on video each fortnight and tag every avoidable positional or tactical error.', 'Once per month, play a pressure set entirely in Ultimate Pool rules so your decision-making stays anchored to that code.'],
+				gaps: ['Smaller cue-ball windows than most pool codes', 'High punishment for loose tactical decisions under international rules', 'Containment and traffic control matter more than pure openness'],
+				foundation: ['tight-route cue-ball work', 'cluster management', 'key-ball and black-finish planning'],
+				integration: ['decision speed in clutter', 'containment-to-clearance judgement', 'short-race match rehearsal'],
+				weeklyTemplate: ['One technical session on tight routes and hold shots', 'One tactical session on clusters and containments', 'One match set focused on international-rules decision making']
+			},
+			'american-pool': {
+				name: 'American Pool',
+				identity: 'Bigger tables, longer shots, more open layouts, and heavier cue-ball travel under pressure.',
+				keyTransfer: 'Best transfer out: open-table offense, break intent, and confidence across larger cue-ball routes.',
+				profile: { table: 'Large', pockets: 'Open', style: 'Attacking' },
+				rules: ['More racks are decided by break quality and first open-table control.', 'Aggressive offense is rewarded when the table opens, but poor cue-ball travel gets exposed quickly.', 'Strategic decisions often revolve around problem-ball timing and pattern simplification.'],
+				equipment: ['Larger pool table creates longer sight lines and more table-length cue-ball travel.', 'Bigger balls and cue ball change contact feel, throw, and power requirements.', 'Open layouts create more multi-rail routes and wider landing windows.'],
+				ruleVariants: ['8-ball, 10-ball, bar-table, and tournament templates shift how aggressive the break and first-shot plan should be.', 'Call-shot and alternate-break formats can change your tactical threshold and risk tolerance.'],
+				carry: ['Shot commitment and proactive offense', 'More aggressive break intent', 'Rail-route awareness and wider cue-ball windows', 'Higher tolerance for table-length cue-ball movement'],
+				maintenance: ['Keep one American pool block each week focused on break quality, long potting, and open-table patterns.', 'Revisit your break stats monthly: spread quality, cue-ball control, and first-shot conversion.', 'Play at least one race under match conditions each month so your decision speed stays honest.'],
+				gaps: ['Larger table geometry and longer potting demands', 'Break quality has a much bigger influence on the rack', 'The cue ball must travel cleanly through larger spaces'],
+				foundation: ['break mechanics', 'long-potting', 'multi-rail cue-ball routes'],
+				integration: ['problem-ball timing', 'open-table patterns', 'race-play pressure'],
+				weeklyTemplate: ['One break and power-route session', 'One pattern session on open layouts', 'One race-play or match simulation block']
+			},
+			'snooker': {
+				name: 'Snooker',
+				identity: 'Distance cueing, touch, break-building patience, and safety exchanges over long travel lines.',
+				keyTransfer: 'Best transfer out: cue delivery, line, touch, and patient tactical decision-making.',
+				profile: { table: 'Very Large', pockets: 'Tight', style: 'Precision' },
+				rules: ['Scoring comes from repeated red-colour sequences and sustained break building.', 'Frame management rewards patience, safety depth, and disciplined shot selection.', 'Attacking too early is punished more heavily because recovery chances are smaller.'],
+				equipment: ['Largest table of the group, with long distances exaggerating technical leaks.', 'Tighter pocket acceptance demands cleaner alignment and pace control.', 'Touch and line become more decisive than power and short-route creativity.'],
+				ruleVariants: ['Club snooker, handicaps, and shorter-format events can alter shot selection and frame-management priorities.', 'Practice-table pockets versus tournament-table pockets can make your real scoring standard look very different.'],
+				carry: ['Disciplined cue delivery', 'Long-range alignment', 'Respect for line and pace', 'Strategic patience in defensive exchanges'],
+				maintenance: ['Keep one snooker technical block each week for long potting, line drills, and cue delivery checks.', 'Do one touch-and-safety session every fortnight so distance control does not drift.', 'Log break-building attempts monthly to make sure scoring discipline remains deliberate, not casual.'],
+				gaps: ['Distance cueing punishes even small technical leaks', 'Break-building demands patience and touch rather than speed', 'Safety play happens over bigger travel lines'],
+				foundation: ['line drills', 'long potting', 'touch and pace control'],
+				integration: ['break-building patterns', 'distance safety exchanges', 'short-frame competitive play'],
+				weeklyTemplate: ['One technical cueing session', 'One touch and break-building session', 'One short-frame or tactical match session']
+			},
+			'chinese-8-ball': {
+				name: 'Chinese 8-Ball',
+				identity: 'Hybrid demands: snooker-like pocket acceptance with pool patterns, discipline, and precision under heavier punishment.',
+				keyTransfer: 'Best transfer out: precision potting under pressure combined with structured pool-pattern planning.',
+				profile: { table: 'Large', pockets: 'Very Tight', style: 'Disciplined' },
+				rules: ['Pool-pattern thinking still matters, but pot acceptance punishes careless attack thresholds.', 'Tactical patience is more valuable because forced shots disappear quickly.', 'Break and first-open-table control matter, but only if precision is high enough to exploit them.'],
+				equipment: ['Pool-style table paired with tighter, less forgiving pocket acceptance.', 'Longer, tougher potting lines make snooker-like discipline important.', 'Cue-ball precision must stay high because recovery windows are smaller than standard pool.'],
+				ruleVariants: ['Event conditions can vary in pocket cut and cloth speed enough to materially change attacking percentages.', 'Some rooms set tables closer to American pool feel, while tournament conditions often punish loose shot choice much harder.'],
+				carry: ['Precision cueing under pressure', 'Respect for tighter pocket acceptance', 'Pattern planning with consequence awareness', 'Composure when offense is available but margins are thin'],
+				maintenance: ['Keep one Chinese 8-Ball session each week focused on long-pot acceptance and table-length cue-ball control.', 'Review how often you choose the right attacking window versus forcing pots to undersized pockets.', 'Log break quality and first-open-table conversion monthly so your offensive discipline stays honest.'],
+				gaps: ['Pockets accept less than typical pool tables', 'You must combine pool patterns with snooker-like potting discipline', 'Poor cue-ball precision gets punished quickly on longer, tighter lines'],
+				foundation: ['long potting to tighter pockets', 'controlled break work', 'precise cue-ball landing on open tables'],
+				integration: ['pool-pattern decision making under smaller margins', 'safety-to-offense conversion', 'match sets on tighter equipment'],
+				weeklyTemplate: ['One precision-potting and break session', 'One pattern session on tight-pocket layouts', 'One race set focused on discipline and shot selection']
+			},
+			'nine-ball': {
+				name: '9-Ball',
+				identity: 'Rotation pressure, break control, cue-ball routes, and rapid decision-making around the lowest ball and key transitions.',
+				keyTransfer: 'Best transfer out: fast route recognition, break emphasis, and recovery creativity under rotation rules.',
+				profile: { table: 'Large', pockets: 'Open', style: 'Fast' },
+				rules: ['You must contact the lowest ball first, so pattern order is dictated by rotation.', 'Break outcomes and first-shot control shape a high percentage of racks.', 'Kicking, push-out judgement, and recovery play occur far more often than in set-pattern games.'],
+				equipment: ['Typically played on larger pool tables with open layouts and long cue-ball routes.', 'Rack geometry and break patterns strongly influence opening control.', 'The table often rewards speed and route clarity more than congested-table creativity.'],
+				ruleVariants: ['Texas Express, push-out usage, rack-your-own, and break-box rules can change break strategy and tactical risk dramatically.', 'Winner-breaks versus alternate-breaks changes how aggressively you should press marginal runout chances.'],
+				carry: ['Aggressive table reading', 'Quick route recognition', 'Break-centered match thinking', 'Confidence in open-table offense'],
+				maintenance: ['Keep one 9-Ball session each week dedicated to break quality, first-shot control, and rotation patterns.', 'Track runout chances, safety escapes, and racks lost from poor position on the next ball.', 'Play one pressure race monthly so your tactical and kicking choices remain sharp.'],
+				gaps: ['Rotation rules change pattern order completely', 'The break and first shot shape most racks', 'Kicking, push-out judgement, and recovery routes matter more often'],
+				foundation: ['break and first-shot control', 'next-ball position routes', 'kicking and safety escapes'],
+				integration: ['rotation pattern simplification', 'push-out or tactical judgement', 'race-play execution'],
+				weeklyTemplate: ['One break and cue-ball-control session', 'One rotation-pattern and kicking session', 'One competitive race with rack reviews']
+			},
+			'english-blackball': {
+				name: 'English Blackball',
+				identity: 'Structured blackball tactics with rule-set nuances, denial play, and disciplined patterning on English-style equipment.',
+				keyTransfer: 'Best transfer out: denial play, group protection, and exact blackball route discipline.',
+				profile: { table: 'Compact', pockets: 'Moderate', style: 'Tactical' },
+				rules: ['Rule-set nuances matter more, especially around tactical play, fouls, and control of the table.', 'Denial shots, blocker use, and protecting your own group are central strategic tools.', 'Short races magnify tactical judgement and blackball-specific discipline.'],
+				equipment: ['English-style table and ball set keep layouts compact and tactical.', 'Traffic, blockers, and small holding zones remain a constant feature.', 'The equipment rewards touch, restraint, and exact key-ball control rather than big cue-ball travel.'],
+				ruleVariants: ['Blackball federation rules and local variants can differ on free shots, skill-shot requirements, and how tactical fouls are punished.', 'League rule sheets matter here more than in many other codes because small rule changes alter the right tactical shot.'],
+				carry: ['Blackball-endgame awareness', 'Strong tactical denial instincts', 'Good decision making around group protection', 'Comfort in congested layouts and short races'],
+				maintenance: ['Keep one English Blackball set each week so your rule-specific instincts stay current.', 'Review frames for missed denial shots, poor key-ball timing, and avoidable tactical releases.', 'Play monthly sets under the exact event rules you expect to compete in.'],
+				gaps: ['Rule-set nuances affect tactical choices and foul management', 'Denial and blocker play can matter even more than in broader English pool language', 'Pattern order must respect blackball access and opponent control simultaneously'],
+				foundation: ['rule-specific tactical rehearsal', 'key-ball and blackball planning', 'traffic-denial patterns'],
+				integration: ['short-race tactical compression', 'foul and escape decision making', 'competitive sets under exact rules'],
+				weeklyTemplate: ['One rule-specific tactical session', 'One key-ball and denial-pattern session', 'One short race set under Blackball rules']
+			}
+		};
+
+		const SAME_GAME_PLANS = {
+			'uk-pool': {
+				title: 'Ultimate Pool Maintenance & Expansion',
+				summary: 'You are no longer chasing transformation. The goal is to hold your best Ultimate Pool standard while broadening your tactical library and shot selection under international rules.',
+				differences: [
+					{ label: 'Maintenance priority', detail: 'Preserve clearance quality, cluster control, and contain-vs-attack judgement under Ultimate Pool rules.' },
+					{ label: 'Growth edge', detail: 'Expand your break options, early-rack problem solving, and safety conversion into easier finishes.' }
+				],
+				months: [
+					{ label: 'Month 1', focus: 'Stabilise your A-game', items: ['Track break-and-dish, dish-from-visit, and safety-win frames.', 'Rebaseline your three best technical drills and your three weakest patterns.', 'Film one competitive set and mark every route you chose too cautiously or too late.'] },
+					{ label: 'Month 2', focus: 'Widen your solutions', items: ['Build 6-8 preferred recovery patterns from common cluster shapes.', 'Practice first-visit problem solving instead of defaulting to pure containment.', 'Add one opponent-style day each week: grinder, attacker, breaker, and tactical trapper.'] },
+					{ label: 'Month 3', focus: 'Pressure-proof the standard', items: ['Play weekly short-race pressure sets with consequences.', 'Review whether your best choices still appear when the set is close.', 'Write a maintenance cycle for the next quarter: technical, tactical, and match play balance.'] }
+				]
+			},
+			'american-pool': {
+				title: 'American Pool Maintenance & Expansion',
+				summary: 'Hold your break, long-potting, and open-table standard while broadening your knowledge of rack management, 8-ball patterns, and rotational pressure play.',
+				differences: [
+					{ label: 'Maintenance priority', detail: 'Keep the break, long-range potting, and table-length cue-ball travel under control.' },
+					{ label: 'Growth edge', detail: 'Sharpen pattern sequencing, problem-ball timing, and tactical patience when the table stops being open.' }
+				],
+				months: [
+					{ label: 'Month 1', focus: 'Re-anchor the core weapons', items: ['Track break quality, first-shot conversion, and runout attempts.', 'Rebaseline long straight potting and three-rail cue-ball routes.', 'Film sets to audit overhit cue-ball travel and avoidable low-percentage attacks.'] },
+					{ label: 'Month 2', focus: 'Broaden the pattern library', items: ['Work on 8-ball key-ball planning and 9-ball pattern simplification.', 'Add more lock-up and containing safety rather than forcing offense.', 'Practice cluster opening earlier in the rack instead of gambling late.'] },
+					{ label: 'Month 3', focus: 'Match conversion', items: ['Play weekly race sets with score pressure.', 'Compare your training break percentages to match percentages.', 'Write a quarterly split between break work, cue-ball routes, and tactical rehearsal.'] }
+				]
+			},
+			'snooker': {
+				title: 'Snooker Maintenance & Expansion',
+				summary: 'Maintain line, touch, and tactical patience while broadening your scoring options, frame management, and transition play from safety to break building.',
+				differences: [
+					{ label: 'Maintenance priority', detail: 'Protect cue delivery, touch on long distances, and deliberate safety choices.' },
+					{ label: 'Growth edge', detail: 'Improve break-building conversion and your ability to turn half chances into productive visits.' }
+				],
+				months: [
+					{ label: 'Month 1', focus: 'Reconfirm technique', items: ['Rebaseline long potting, line drills, and screw/follow touch.', 'Film side and rear cueing views for any technical drift.', 'Track safety exchanges won and frames lost from first-chance misses.'] },
+					{ label: 'Month 2', focus: 'Build scoring depth', items: ['Practice 20-35 break routines and colour transitions.', 'Work on black-spot control and break continuation decisions.', 'Add pressure reps where one miss ends the visit and is reviewed immediately.'] },
+					{ label: 'Month 3', focus: 'Frame management under pressure', items: ['Play short pressure frames with strict routine discipline.', 'Audit when you attack too early versus stay negative too long.', 'Write your next 12-week split between technique, scoring, and tactical work.'] }
+				]
+			},
+			'chinese-8-ball': {
+				title: 'Chinese 8-Ball Maintenance & Expansion',
+				summary: 'Maintain long-pot precision and disciplined pool patterns while broadening your break options, tactical control, and conversion rate on tight pockets.',
+				differences: [
+					{ label: 'Maintenance priority', detail: 'Preserve potting precision to unforgiving pockets and your ability to move the cue ball cleanly over longer lines.' },
+					{ label: 'Growth edge', detail: 'Expand tactical patience, break control, and your willingness to simplify racks instead of overforcing offense.' }
+				],
+				months: [
+					{ label: 'Month 1', focus: 'Reconfirm precision', items: ['Rebaseline long-potting and tight-pocket acceptance drills.', 'Track break quality and first-open-table conversions.', 'Film your cueing to catch any steering exposed by tighter pockets.'] },
+					{ label: 'Month 2', focus: 'Expand tactical solutions', items: ['Practice pattern simplification rather than forcing high-risk routes.', 'Work on containing safeties that still preserve your own offensive chances.', 'Study where potting confidence is pushing you into the wrong attack threshold.'] },
+					{ label: 'Month 3', focus: 'Pressure conversion', items: ['Play weekly race sets on Chinese 8-Ball tables.', 'Track racks lost from poor margin judgement rather than pure misses.', 'Write your next quarter around precision, break work, and match play balance.'] }
+				]
+			},
+			'nine-ball': {
+				title: '9-Ball Maintenance & Expansion',
+				summary: 'Maintain break pressure, rotation routes, and kicking confidence while broadening push-out judgement, safety creativity, and end-rack efficiency.',
+				differences: [
+					{ label: 'Maintenance priority', detail: 'Protect break quality, position to the next ball, and recovery play when the rack gets awkward.' },
+					{ label: 'Growth edge', detail: 'Improve tactical creativity, push-out choices, and your ability to turn messy layouts into simple rotation patterns.' }
+				],
+				months: [
+					{ label: 'Month 1', focus: 'Anchor the core rack skills', items: ['Track break success, first-ball shape, and runout opportunities.', 'Rebaseline your key kicking systems and two-rail recoveries.', 'Review every rack lost from poor position on the next ball.'] },
+					{ label: 'Month 2', focus: 'Broaden tactical range', items: ['Practice push-out scenarios and containment safeties.', 'Work on simplifying awkward racks into repeatable routes.', 'Add more jump-or-kick decision reviews instead of treating escapes as pure execution.'] },
+					{ label: 'Month 3', focus: 'Competitive sharpness', items: ['Play weekly short races with full scoring pressure.', 'Audit whether your training break numbers match competition output.', 'Write a quarterly split for break work, rotation patterns, and kicking.'] }
+				]
+			},
+			'english-blackball': {
+				title: 'English Blackball Maintenance & Expansion',
+				summary: 'Maintain your blackball-specific tactical judgement while broadening rule-set awareness, denial play, and group-protection decision making under pressure.',
+				differences: [
+					{ label: 'Maintenance priority', detail: 'Preserve your key-ball choices, denial instincts, and short-race tactical discipline under the exact rules you compete in.' },
+					{ label: 'Growth edge', detail: 'Expand your understanding of rule-specific fouls, tactical squeezes, and how to weaponise blockers without losing your own table. ' }
+				],
+				months: [
+					{ label: 'Month 1', focus: 'Re-anchor the rules and patterns', items: ['Review the exact Blackball rules you play under and train to them.', 'Rebaseline your key-ball to black conversion and denial choices.', 'Film sets to identify where rules should have changed your tactical decision.'] },
+					{ label: 'Month 2', focus: 'Deepen the tactical code', items: ['Practice blocker use, denial shots, and containing escapes.', 'Work on protecting your own route while disturbing the opponent’s group.', 'Audit every frame lost from impatience or incorrect foul-risk judgement.'] },
+					{ label: 'Month 3', focus: 'Pressure-proof the variation', items: ['Play weekly short races under event rules.', 'Track blackball conversion, tactical wins, and foul-cost frames.', 'Write a maintenance cycle around rules, tactics, and match play.'] }
+				]
+			}
+		};
+
+		const TRANSITION_PLANS = {
+			'uk-pool->american-pool': {
+				title: 'Ultimate Pool to American Pool',
+				summary: 'Your Ultimate Pool skill set gives you strong patterns, tidy cue-ball control, and tactical awareness. The transition succeeds when you learn to create bigger cue-ball movement, accept longer sighting lines, and choose routes that exploit open space instead of congested traffic.',
+				transfer: ['Pattern discipline transfers immediately once you widen your cue-ball windows.', 'Your safety awareness gives you an edge, especially in 8-ball when tables are not open enough to clear.', 'Your cluster problem solving helps with 8-ball key-ball planning and trouble-ball timing.'],
+				differences: [
+					{ label: 'Table geometry', detail: 'American tables demand longer potting, fuller cue-ball travel, and more comfort across three or more rails.' },
+					{ label: 'Balls and cue ball', detail: 'The bigger balls and cue ball change contact feel, throw, and how much energy is needed to move the cue ball cleanly.' },
+					{ label: 'Break philosophy', detail: 'The break is a weapon, not just a controlled starter. You need spread, cue-ball control, and a first-shot plan.' },
+					{ label: 'Pattern style', detail: 'You must think more openly: larger landing zones, earlier problem-ball removal, and simpler table-length routes.' }
+				],
+				months: [
+					{ label: 'Month 1', focus: 'Physical recalibration', items: ['Do long-pot and stun/follow ladders every session.', 'Rebuild your break: 20-30 measured breaks per week with notes on spread and cue-ball finish.', 'Practice two-rail and three-rail position routes until larger cue-ball travel stops feeling risky.'] },
+					{ label: 'Month 2', focus: 'Open-table pattern conversion', items: ['Run 8-ball and 9-ball pattern sets with forced problem-ball identification on shot one.', 'Train bigger cue-ball windows instead of tight Ultimate Pool landing spots.', 'Play sets where every miss is reviewed for route choice, not just pot execution.'] },
+					{ label: 'Month 3', focus: 'Pressure transfer', items: ['Play race sets on American tables each week.', 'Track break-and-run attempts, first-shot conversion, and safety wins.', 'Keep one Ultimate Pool session weekly so your original pattern sharpness stays alive while the new code settles.'] }
+				],
+				weekly: ['Session 1: break work plus long-pot calibration', 'Session 2: American pattern routes and cue-ball travel', 'Session 3: race play on American tables with notes', 'Maintenance: one short Ultimate Pool tactical block each week']
+			},
+			'american-pool->uk-pool': {
+				title: 'American Pool to Ultimate Pool',
+				summary: 'You already understand offense and cue-ball travel. The transition succeeds when you learn to value congestion, choose smaller routes, and stop playing the Ultimate Pool table like an American table with less room.',
+				transfer: ['Your confidence in potting and seeing the table positively is a major asset.', 'Break intent and pattern awareness help once you learn the tighter geometry.', 'Open-table vision helps you spot early problem balls before the rack locks up.'],
+				differences: [
+					{ label: 'Traffic tolerance', detail: 'Ultimate Pool rewards comfort in clutter. You must manage clusters and accept slower rack development.' },
+					{ label: 'Cue-ball movement', detail: 'Overmoving the cue ball hurts you. Ultimate Pool wants quieter routes, tighter zones, and better restraint.' },
+					{ label: 'Safety culture', detail: 'Containing the table and freezing the opponent matters more often than forcing a low-percentage pot.' },
+					{ label: 'Finish planning', detail: 'You need sharper discipline around key-ball choice, black access, and late-rack precision under international rules.' }
+				],
+				months: [
+					{ label: 'Month 1', focus: 'Slow the game down', items: ['Practice stop-shot and short-route ladders to reduce excess cue-ball travel.', 'Run cluster management drills with deliberate bump timing.', 'Play drills where the only goal is to land inside tight finish zones, not just make balls.'] },
+					{ label: 'Month 2', focus: 'Containment and finish decisions', items: ['Work on containing safeties, lock-ups, and snookers off traffic.', 'Train finish routes from multiple key-ball options.', 'Review every low-percentage attack and ask if the right shot was actually safety.'] },
+					{ label: 'Month 3', focus: 'Competitive conversion', items: ['Play short Ultimate Pool sets with pressure consequences.', 'Track frames lost from overhit position and impatient shot choice.', 'Keep one American session weekly so your break and open-table confidence remain alive.'] }
+				],
+				weekly: ['Session 1: tight-route cue-ball work', 'Session 2: cluster and safety rehearsal', 'Session 3: Ultimate Pool match sets with finish reviews', 'Maintenance: one American table session for break and long-pot sharpness']
+			},
+			'uk-pool->snooker': {
+				title: 'Ultimate Pool to Snooker',
+				summary: 'Your tactical patience and tight-area cue-ball control help, but the jump to snooker is mostly about distance: longer cueing, thinner margins, softer touch, and a scoring game that punishes weak line and pace immediately.',
+				transfer: ['Your safety instinct is valuable once the distances grow.', 'Pattern discipline helps with colour sequencing and break structure.', 'Table-reading under pressure transfers well into frame management.'],
+				differences: [
+					{ label: 'Distance and line', detail: 'Everything is longer. You need cleaner alignment and more stable cue delivery over bigger distances.' },
+					{ label: 'Scoring rhythm', detail: 'Snooker asks you to keep building, not just finish a small set of balls.' },
+					{ label: 'Touch', detail: 'Pace control becomes more exact because misses in weight leave much bigger punishments.' },
+					{ label: 'Safety scale', detail: 'Distance safety and escape play matter far more than short-table containment patterns.' }
+				],
+				months: [
+					{ label: 'Month 1', focus: 'Cue delivery and long potting', items: ['Do line-up and long-blue style drills every week.', 'Film your cue action side and rear to eliminate steering.', 'Practice plain-ball striking before adding side or power.'] },
+					{ label: 'Month 2', focus: 'Touch and break-building basics', items: ['Run red-colour-red sequences with simple ball-on patterns.', 'Work on pace control into and off the pack.', 'Add distance safeties and thin escapes instead of short containment-only thinking.'] },
+					{ label: 'Month 3', focus: 'Frame thinking', items: ['Play short frames with strict routine discipline.', 'Track first-chance conversion and safety exchange outcomes.', 'Keep one Ultimate Pool set each week so your original table instincts do not disappear.'] }
+				],
+				weekly: ['Session 1: line and long-pot calibration', 'Session 2: break-building and touch', 'Session 3: short snooker frames with notes', 'Maintenance: one Ultimate Pool tactical set each week']
+			},
+			'snooker->uk-pool': {
+				title: 'Snooker to Ultimate Pool',
+				summary: 'You already bring cueing quality and patience. The main job is to compress your decision-making, become more assertive in small traffic, and learn Ultimate Pool finish planning and tactical timing on compact tables.',
+				transfer: ['Your cue delivery is a major advantage on short-range precision shots.', 'Your safety discipline transfers well once adapted to tighter traffic.', 'Your patience helps you avoid forcing low-value shots too early.'],
+				differences: [
+					{ label: 'Tempo', detail: 'Ultimate Pool asks for faster reads and quicker transitions from tactical play to clearance mode.' },
+					{ label: 'Traffic handling', detail: 'You must get comfortable nudging clusters and working in congested lanes rather than open snooker geometry.' },
+					{ label: 'Finish code', detail: 'The rack revolves around key-ball choice, blocker awareness, and controlled black access under international rules.' },
+					{ label: 'Attack threshold', detail: 'You often need to take initiative earlier than in snooker frames.' }
+				],
+				months: [
+					{ label: 'Month 1', focus: 'Compact-table adaptation', items: ['Practice three-ball and four-ball congested patterns.', 'Train cluster nudges with exact cue-ball hold zones.', 'Reduce overthinking time: pre-plan your first four visits quickly.'] },
+					{ label: 'Month 2', focus: 'Finish strategy and tactical compression', items: ['Drill key-ball to black patterns from both sides of the table.', 'Work on containing safeties that still protect your own group.', 'Review when you stayed negative too long instead of taking the right attacking window.'] },
+					{ label: 'Month 3', focus: 'Match transfer', items: ['Play short race sets with Ultimate Pool focus.', 'Track misses caused by poor pattern order rather than potting alone.', 'Keep one snooker technique block weekly to preserve your best cueing habits.'] }
+				],
+				weekly: ['Session 1: tight patterns and cluster work', 'Session 2: finish planning and safety choices', 'Session 3: Ultimate Pool race sets with debrief', 'Maintenance: one snooker technique block weekly']
+			},
+			'american-pool->snooker': {
+				title: 'American Pool to Snooker',
+				summary: 'Your offensive instinct helps, but snooker will punish loose cueing, excess power, and casual positional windows. The move succeeds when you shrink your landing zones, calm the cue ball down, and build scoring through touch rather than force.',
+				transfer: ['You are already comfortable seeing options and committing to offense.', 'Your table-reading and route planning help once the margins become tighter.', 'Break-building confidence grows faster if you use your existing shot courage wisely.'],
+				differences: [
+					{ label: 'Power vs touch', detail: 'American pool often tolerates stronger cue-ball travel. Snooker punishes it quickly.' },
+					{ label: 'Cue delivery standard', detail: 'Longer, thinner shots expose any steering or deceleration immediately.' },
+					{ label: 'Safety structure', detail: 'You must think more in terms of distance, leaving angles, and future-table denial.' },
+					{ label: 'Scoring patience', detail: 'Not every chance becomes a full attack. You must build breaks more methodically.' }
+				],
+				months: [
+					{ label: 'Month 1', focus: 'Technique reset', items: ['Rebuild long-line cueing with basic line-up work.', 'Strip back side spin and power until plain-ball striking is clean.', 'Track all long misses for alignment error versus pace error.'] },
+					{ label: 'Month 2', focus: 'Touch and tactical range', items: ['Practice red-colour sequences with strict pace targets.', 'Train long-distance safety and escape routines.', 'Cut down on speculative attacks: choose the better frame shot, not the bolder shot.'] },
+					{ label: 'Month 3', focus: 'Frame conversion', items: ['Play short snooker frames weekly.', 'Track scoring visits above 20 and where they break down.', 'Keep one American pool block weekly to retain break and open-table confidence.'] }
+				],
+				weekly: ['Session 1: long cueing and line work', 'Session 2: touch, safety, and break-building', 'Session 3: short snooker frames', 'Maintenance: one American offense block weekly']
+			},
+			'snooker->american-pool': {
+				title: 'Snooker to American Pool',
+				summary: 'Your cue action and patience are strong foundations. The transition succeeds when you become comfortable hitting the cue ball harder, using bigger routes, and turning good technique into more assertive open-table offense.',
+				transfer: ['Your cue delivery will help long potting on larger American tables.', 'Your safety discipline gives you a tactical edge in messy racks.', 'Your patience stops you from playing low-IQ aggression when the table is not ready.'],
+				differences: [
+					{ label: 'Cue-ball travel', detail: 'American pool demands more power, more rails, and more acceptance of larger landing zones.' },
+					{ label: 'Break emphasis', detail: 'The break is central and needs dedicated weekly work.' },
+					{ label: 'Attack threshold', detail: 'You must become more willing to press advantages earlier in the rack.' },
+					{ label: 'Spin and route range', detail: 'Side spin, multiple rails, and heavier transition shots matter more often.' }
+				],
+				months: [
+					{ label: 'Month 1', focus: 'Power and table-length comfort', items: ['Train long pots with added cue-ball travel.', 'Practice draw, power follow, and two- to three-rail routes.', 'Start dedicated break work with cue-ball control goals.'] },
+					{ label: 'Month 2', focus: 'Open-table offense', items: ['Run open-table patterns with wider landing zones.', 'Study 8-ball problem-ball timing and 9-ball simplification.', 'Increase decision speed so you do not over-snooker the American table.'] },
+					{ label: 'Month 3', focus: 'Match integration', items: ['Play race sets weekly.', 'Track break quality, first-shot conversion, and runout chances.', 'Keep one snooker line-and-touch session weekly to preserve your clean delivery.'] }
+				],
+				weekly: ['Session 1: break and power route work', 'Session 2: open-table American patterns', 'Session 3: race sets and tactical review', 'Maintenance: one snooker technique session weekly']
+			}
+		};
+
+		const DEF = () => ({ version: 2, playerName: '', startDate: null, sessions: [], milestones: {} });
+
+		function weekOf(startDate) {
+			if (!startDate) return 1;
+			return Math.max(1, Math.min(156, Math.floor((Date.now() - new Date(startDate).getTime()) / (7 * 24 * 3600 * 1000)) + 1));
+		}
+
+		function phaseOf(w) { return PHASES.find(p => w >= p.weeks[0] && w <= p.weeks[1]) || PHASES[2]; }
+
+		function quarterOf(w) {
+			for (const p of PHASES) {
+				for (const q of p.quarters) {
+					if (w >= q.weeks[0] && w <= q.weeks[1]) return { phase: p, quarter: q };
+				}
+			}
+			return null;
+		}
+
+		function monthNum(w) { return Math.min(36, Math.ceil(w / 4.33)); }
+
+		function scoreColor(drill, val) {
+			if (val === null || val === undefined) return C.dim;
+			if (drill.reverse) return val <= drill.great ? C.green : val <= drill.warn ? C.gold : C.red;
+			return val >= drill.great ? C.green : val >= drill.warn ? C.gold : C.red;
+		}
+
+		const S = {
+			app: { background: 'transparent', minHeight: '100vh', fontFamily: C.sans, color: C.chalk },
+			card: { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 10, padding: '16px 18px', marginBottom: 12 },
+			label: { fontFamily: C.mono, fontSize: 10, letterSpacing: '0.22em', color: C.gold, textTransform: 'uppercase', display: 'block', marginBottom: 6 },
+			h2: { fontFamily: C.serif, fontSize: 22, fontWeight: 700, color: C.chalk, margin: '0 0 4px' },
+			btn: (bg = C.gold) => ({ background: bg, color: bg === C.gold ? C.bg : C.chalk, border: 'none', borderRadius: 7, padding: '10px 18px', fontFamily: C.sans, fontSize: 13, fontWeight: 600, cursor: 'pointer' }),
+			ghost: { background: 'none', color: C.dim, border: `1px solid ${C.border}`, borderRadius: 7, padding: '9px 14px', fontFamily: C.sans, fontSize: 13, cursor: 'pointer' },
+			input: { background: C.felt, border: `1px solid ${C.border}`, borderRadius: 7, color: C.chalk, fontFamily: C.sans, fontSize: 14, padding: '10px 14px', width: '100%', outline: 'none', boxSizing: 'border-box' },
+		};
+
+		function SimpleLineChart({ data, max, warn, reverse = false }) {
+			if (!data || data.length === 0) return null;
+
+			const width = 320;
+			const height = 85;
+			const pad = { top: 8, right: 12, bottom: 20, left: 24 };
+			const innerWidth = width - pad.left - pad.right;
+			const innerHeight = height - pad.top - pad.bottom;
+			const minValue = 0;
+			const maxValue = max || Math.max(...data.map(point => Number(point.score) || 0), 1);
+			const safeRange = Math.max(1, maxValue - minValue);
+
+			const xAt = (index) => pad.left + (data.length === 1 ? innerWidth / 2 : (index / (data.length - 1)) * innerWidth);
+			const yAt = (value) => pad.top + innerHeight - (((Number(value) || 0) - minValue) / safeRange) * innerHeight;
+
+			const path = data.map((point, index) => `${index === 0 ? 'M' : 'L'} ${xAt(index)} ${yAt(point.score)}`).join(' ');
+			const warnY = yAt(warn);
+
+			return (
+				<svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: 85, display: 'block' }} role="img" aria-label="Drill score history chart">
+					<line x1={pad.left} y1={warnY} x2={width - pad.right} y2={warnY} stroke={C.gold} strokeDasharray="4 4" strokeWidth="1" opacity="0.85" />
+					<line x1={pad.left} y1={pad.top} x2={pad.left} y2={height - pad.bottom} stroke={C.border} strokeWidth="1" />
+					<line x1={pad.left} y1={height - pad.bottom} x2={width - pad.right} y2={height - pad.bottom} stroke={C.border} strokeWidth="1" />
+					<path d={path} fill="none" stroke={C.gold} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+					{data.map((point, index) => (
+						<g key={point.date + index}>
+							<circle cx={xAt(index)} cy={yAt(point.score)} r="3" fill={C.gold} />
+							<text x={xAt(index)} y={height - 6} textAnchor="middle" fontSize="8" fill={C.dim}>{point.date}</text>
+						</g>
+					))}
+					<text x="6" y={pad.top + 8} fontSize="8" fill={C.dim}>{maxValue}</text>
+					<text x="6" y={height - pad.bottom + 4} fontSize="8" fill={C.dim}>0</text>
+					<text x={width - pad.right} y={warnY - 4} textAnchor="end" fontSize="8" fill={reverse ? C.green : C.gold}>target {warn}</text>
+				</svg>
+			);
+		}
+
+		function SimpleBarChart({ data, target = 3 }) {
+			if (!data || data.length === 0) return null;
+
+			const width = 320;
+			const height = 110;
+			const pad = { top: 10, right: 12, bottom: 24, left: 20 };
+			const innerWidth = width - pad.left - pad.right;
+			const innerHeight = height - pad.top - pad.bottom;
+			const maxValue = Math.max(target, ...data.map(point => Number(point.n) || 0), 1);
+			const safeMax = Math.max(1, maxValue);
+			const barWidth = innerWidth / data.length;
+			const targetY = pad.top + innerHeight - (target / safeMax) * innerHeight;
+
+			return (
+				<svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: 110, display: 'block' }} role="img" aria-label="Sessions per week chart">
+					<line x1={pad.left} y1={targetY} x2={width - pad.right} y2={targetY} stroke={C.gold} strokeDasharray="4 4" strokeWidth="1" opacity="0.85" />
+					<line x1={pad.left} y1={height - pad.bottom} x2={width - pad.right} y2={height - pad.bottom} stroke={C.border} strokeWidth="1" />
+					{data.map((point, index) => {
+						const value = Number(point.n) || 0;
+						const barHeight = (value / safeMax) * innerHeight;
+						const x = pad.left + index * barWidth + 4;
+						const y = pad.top + innerHeight - barHeight;
+						const rectWidth = Math.max(8, barWidth - 8);
+						return (
+							<g key={point.w}>
+								<rect x={x} y={y} width={rectWidth} height={barHeight} rx="3" ry="3" fill={C.gold} />
+								<text x={x + rectWidth / 2} y={height - 8} textAnchor="middle" fontSize="8" fill={C.dim}>{point.w}</text>
+								<text x={x + rectWidth / 2} y={Math.max(8, y - 3)} textAnchor="middle" fontSize="8" fill={C.chalk}>{value}</text>
+							</g>
+						);
+					})}
+				</svg>
+			);
+		}
+
+		function DrillDiagram({ drill }) {
+			if (!drill) return null;
+
+			const base = 'images/Drills';
+			const imageMap = {
+				clock: ['Clock_Drill.png'],
+				'stop-shot': ['Stop_Shot_Line.png'],
+				triangle: ['Triangle_Run_1.png', 'Triangle_Run_2.png', 'Triangle_Run_3.png'],
+				'long-straight': ['Long_Straight.png'],
+				'l-shape': ['L_Shape.png'],
+				'break-box': ['Break_Box.png'],
+				'safety-circuit': ['Safety_Curcuit.png'],
+				'pressure-pot': ['Pressure_Pot.png'],
+			};
+
+			const files = imageMap[drill.id] || [];
+			if (files.length === 0) return null;
+
+			if (drill.id === 'triangle') {
+				return (
+					<div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginBottom: 12 }}>
+						{files.map((file) => (
+							<img
+								key={file}
+								src={`${base}/${file}`}
+								alt={`${drill.name} setup ${file}`}
+								style={{ width: '100%', height: 'auto', borderRadius: 8, border: `1px solid ${C.border}`, background: C.bg, display: 'block' }}
+							/>
+						))}
+					</div>
+				);
+			}
+
+			return (
+				<img
+					src={`${base}/${files[0]}`}
+					alt={`${drill.name} setup diagram`}
+					style={{ width: '100%', maxWidth: 360, height: 'auto', margin: '0 auto 12px', borderRadius: 8, border: `1px solid ${C.border}`, background: C.bg, display: 'block' }}
+				/>
+			);
+		}
+
+		function buildGenericTransitionPlan(fromGame, toGame) {
+			const fromFormat = GAME_FORMATS[fromGame];
+			const toFormat = GAME_FORMATS[toGame];
+
+			return {
+				title: `${fromFormat.name} to ${toFormat.name}`,
+				summary: `${fromFormat.name} gives you useful transfer into ${toFormat.name}, but the switch will only stick if you deliberately recalibrate for the new table language, the new tactical priorities, and the different scoring pressure of the destination game.`,
+				transfer: fromFormat.carry.slice(0, 3),
+				differences: [
+					{ label: `${toFormat.name} identity`, detail: toFormat.identity },
+					...toFormat.gaps.map((gap, index) => ({ label: `Gap ${index + 1}`, detail: gap }))
+				],
+				months: [
+					{
+						label: 'Month 1',
+						focus: `Build ${toFormat.name} foundations`,
+						items: [
+							`Rebaseline your technical standards around ${toFormat.foundation[0]}, ${toFormat.foundation[1]}, and ${toFormat.foundation[2]}.`,
+							`Film one practice block so you can compare how your ${fromFormat.name} habits help or interfere in ${toFormat.name}.`,
+							`Keep one short ${fromFormat.name} maintenance session each week so existing strengths do not disappear while the new code settles.`
+						]
+					},
+					{
+						label: 'Month 2',
+						focus: `Integrate patterns and tactics`,
+						items: [
+							`Build drills around ${toFormat.integration[0]} and ${toFormat.integration[1]}.`,
+							`Review every session for decisions that were correct in ${fromFormat.name} but wrong in ${toFormat.name}.`,
+							`Shift at least half of your competitive practice into ${toFormat.name} so decisions start becoming automatic.`
+						]
+					},
+					{
+						label: 'Month 3',
+						focus: `Match transfer and pressure`,
+						items: [
+							`Play weekly sets or races in ${toFormat.name} under full routine and score pressure.`,
+							`Track the outcomes most closely tied to ${toFormat.integration[2]}.`,
+							`Write a maintenance split that keeps your best ${fromFormat.name} qualities while making ${toFormat.name} your active growth code.`
+						]
+					}
+				],
+				weekly: [
+					...toFormat.weeklyTemplate,
+					`One light maintenance block in ${fromFormat.name} so the transfer remains additive rather than a reset.`
+				],
+				maintenance: [
+					...fromFormat.maintenance,
+					`Keep one dedicated ${toFormat.name} session each week strictly for the new code rather than blending everything into mixed practice.`
+				]
+			};
+		}
+
+		function getTransitionPlan(fromGame, toGame) {
+			if (fromGame === toGame) {
+				return {
+					...SAME_GAME_PLANS[fromGame],
+					transfer: GAME_FORMATS[fromGame].carry,
+					weekly: [
+						'Week structure: one technical tune-up session',
+						'One tactical or pattern session',
+						'One competitive set under pressure',
+						'One lighter session exploring new shots, systems, or another code of the game'
+					],
+					maintenance: GAME_FORMATS[fromGame].maintenance
+				};
+			}
+
+			if (!TRANSITION_PLANS[`${fromGame}->${toGame}`]) {
+				return buildGenericTransitionPlan(fromGame, toGame);
+			}
+
+			return {
+				...TRANSITION_PLANS[`${fromGame}->${toGame}`],
+				maintenance: [
+					...GAME_FORMATS[fromGame].maintenance,
+					`Keep one dedicated ${GAME_FORMATS[toGame].name} session each week strictly for the new code rather than blending everything into mixed practice.`
+				]
+			};
+		}
+
+		function PoolTracker() {
+			const [tab, setTab] = useState('dash');
+			const [data, setData] = useState(null);
+			const [loading, setLoading] = useState(true);
+			const [bootingAuth, setBootingAuth] = useState(true);
+			const [authTab, setAuthTab] = useState('admin');
+			const [authUser, setAuthUser] = useState(null);
+			const [authEmail, setAuthEmail] = useState('');
+			const [authPassword, setAuthPassword] = useState('');
+			const [authPin, setAuthPin] = useState('');
+			const [authError, setAuthError] = useState('');
+			const [setup, setSetup] = useState(false);
+			const [showLog, setShowLog] = useState(false);
+			const [expandPhase, setExpandPhase] = useState(1);
+			const [expandQ, setExpandQ] = useState(null);
+			const [expandDrill, setExpandDrill] = useState(null);
+			const [drillScore, setDrillScore] = useState('');
+			const [sForm, setSForm] = useState({ type: 'technical', logs: {}, notes: '', homeDone: false });
+			const [setupName, setSetupName] = useState('');
+			const [setupDate, setSetupDate] = useState(new Date().toISOString().slice(0, 10));
+			const [fromGame, setFromGame] = useState('uk-pool');
+			const [toGame, setToGame] = useState('american-pool');
+			const [extraLevel, setExtraLevel] = useState('beginner');
+			const [runoutIndex, setRunoutIndex] = useState(0);
+			const [runoutSet, setRunoutSet] = useState('rasson');
+			const [extraDrillIndex, setExtraDrillIndex] = useState(0);
+
+			useEffect(() => {
+				(async () => {
+					try {
+						const configResponse = await fetch('config/config.json');
+						if (configResponse.ok) {
+							const cfg = await configResponse.json();
+							if (cfg?.url && cfg?.key) {
+								authSupabase = {
+									supabaseUrl: String(cfg.url).replace(/\/$/, ''),
+									supabaseKey: String(cfg.key),
+									client: createAuthClient(cfg.url, cfg.key),
+									session: null
+								};
+							}
+						}
+
+						if (!authSupabase?.client) {
+							setAuthError('Training auth is not configured. Add config/config.json with the same Supabase URL/key used by Pool Score.');
+							setBootingAuth(false);
+							setLoading(false);
+							return;
+						}
+
+						await authRestoreSession();
+						if (authSupabase?.session?.access_token) {
+							const me = authSupabase.session.user || null;
+							setAuthUser(me ? { type: 'admin', name: me.user_metadata?.name || me.email || 'Admin', email: me.email || '' } : null);
+								setSetupName(prev => prev || (me?.user_metadata?.name || me?.email || ''));
+						}
+
+						const r = await window.storage.get('pool-v2');
+						const d = r ? JSON.parse(r.value) : DEF();
+						setData(d);
+						if (!d.startDate) setSetup(true);
+					} catch {
+						setData(DEF());
+						setSetup(true);
+						setAuthError('Unable to start the training app. Check the Supabase config and retry.');
+					}
+					setBootingAuth(false);
+					setLoading(false);
+				})();
+			}, []);
+
+			async function save(d) {
+				setData(d);
+				try { await window.storage.set('pool-v2', JSON.stringify(d)); } catch {}
+			}
+
+			function finishSetup() {
+				const name = setupName.trim() || authUser?.name || authUser?.email || '';
+				if (!name) return;
+				save({ ...data, playerName: name, startDate: setupDate });
+				setSetupName(name);
+				setSetup(false);
+			}
+
+			async function signInAdmin() {
+				if (!authSupabase?.client) {
+					setAuthError('Training auth is not configured.');
+					return;
+				}
+				const email = authEmail.trim();
+				if (!email || !authPassword) {
+					setAuthError('Please enter email and password.');
+					return;
+				}
+				setAuthError('');
+				const { data, error } = await authSupabase.client.auth.signInWithPassword({ email, password: authPassword });
+				if (error || !data?.user) {
+					setAuthError('Invalid email or password.');
+					return;
+				}
+				const adminRes = await authSupabase.client.from('admins').select('id,name,email').eq('email', email.toLowerCase()).maybeSingle();
+				if (adminRes.error || !adminRes.data) {
+					await authClearSession();
+					setAuthError('This account is not authorised as an admin.');
+					return;
+				}
+				authSupabase.session = data.session || null;
+				await authSaveSession();
+				setAuthUser({ type: 'admin', id: adminRes.data.id, name: adminRes.data.name || adminRes.data.email || 'Admin', email: adminRes.data.email || email });
+					setSetupName(prev => prev || adminRes.data.name || adminRes.data.email || '');
+				setAuthPassword('');
+				setAuthError('');
+				if (!data?.session?.access_token) return;
+			}
+
+			async function signInPlayer() {
+				if (!authSupabase?.client) {
+					setAuthError('Training auth is not configured.');
+					return;
+				}
+				const pin = authPin.replace(/\D/g, '').trim();
+				if (pin.length !== 4) {
+					setAuthError('Enter a 4-digit PIN.');
+					return;
+				}
+				setAuthError('');
+				const { data, error } = await authSupabase.client.rpc('verify_pool_player_pin', { p_pin: pin });
+				const row = Array.isArray(data) ? data[0] : data;
+				if (error || !row) {
+					setAuthError('PIN not recognised.');
+					return;
+				}
+				setAuthUser({ type: 'player', id: row.id, playerId: row.id, name: row.name || row.display_name || 'Player' });
+				setSetupName(prev => prev || row.name || row.display_name || '');
+				setAuthPin('');
+				setAuthError('');
+			}
+
+			async function doLogout() {
+				await authClearSession();
+				setAuthUser(null);
+				setAuthEmail('');
+				setAuthPassword('');
+				setAuthPin('');
+				setAuthError('');
+				setSetup(false);
+				setTab('dash');
+			}
+
+			async function doAuthOnlySignOut() {
+				await authClearSession();
+				setAuthUser(null);
+				setAuthEmail('');
+				setAuthPassword('');
+				setAuthPin('');
+				setAuthError('');
+				setAuthTab('admin');
+			}
+
+			const week = data?.startDate ? weekOf(data.startDate) : 1;
+			const phase = phaseOf(week);
+			const qInfo = quarterOf(week);
+			const month = monthNum(week);
+
+			function drillHistory(id) {
+				if (!data) return [];
+				return (data.sessions || []).filter(s => s.logs?.[id] !== undefined).map(s => ({ date: s.date.slice(5), score: s.logs[id] })).slice(-12);
+			}
+
+			function logSession() {
+				const s = { id: Date.now() + '', date: new Date().toISOString().slice(0, 10), type: sForm.type, logs: { ...sForm.logs }, notes: sForm.notes };
+				save({ ...data, sessions: [...(data.sessions || []), s] });
+				setShowLog(false);
+				setSForm({ type: 'technical', logs: {}, notes: '', homeDone: false });
+			}
+
+			function logDrillScore(drillId) {
+				const val = parseFloat(drillScore);
+				if (isNaN(val)) return;
+				const s = { id: Date.now() + '', date: new Date().toISOString().slice(0, 10), type: 'technical', logs: { [drillId]: val }, notes: '' };
+				save({ ...data, sessions: [...(data.sessions || []), s] });
+				setDrillScore('');
+			}
+
+			function toggleM(key) {
+				save({ ...data, milestones: { ...(data.milestones || {}), [key]: !data.milestones?.[key] } });
+			}
+
+			if (bootingAuth) return <div style={{ ...S.app, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}><span style={{ fontFamily: C.serif, fontSize: 18, color: C.gold }}>Loading sign-in…</span></div>;
+
+			if (!authUser) {
+				const filledCount = authPin.length;
+				const pinDots = [0, 1, 2, 3].map(i => <div key={i} className={`pin-dot ${i < filledCount ? 'on' : ''}`}></div>);
+				const pinKeys = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, 'Del'];
+
+				return (
+					<div style={S.app}>
+						<div className="auth-shell">
+							<div className="auth-wrap">
+								<div className="auth-brand">
+									<img className="auth-logo" src="images/Pool_Score_Logo.png?v=20260522" alt="Pool Score Logo" />
+									<div className="auth-name">Pool Training Centre</div>
+									<div className="auth-sub">Sign in to continue</div>
+								</div>
+								<div className="auth-card">
+									<div className="auth-tabs">
+										<button className={`auth-tab ${authTab === 'admin' ? 'active' : ''}`} onClick={() => { setAuthTab('admin'); setAuthError(''); setAuthPin(''); }}>Admin</button>
+										<button className={`auth-tab ${authTab === 'player' ? 'active' : ''}`} onClick={() => { setAuthTab('player'); setAuthError(''); setAuthPassword(''); }}>Player PIN</button>
+									</div>
+									{authTab === 'admin' ? (
+										<>
+											<div className="auth-field">
+												<label>Email</label>
+												<input type="email" value={authEmail} placeholder="admin@poolscore.com" autoComplete="email" onChange={e => setAuthEmail(e.target.value)} onKeyDown={e => e.key === 'Enter' && signInAdmin()} />
+											</div>
+											<div className="auth-field">
+												<label>Password</label>
+												<input type="password" value={authPassword} placeholder="********" autoComplete="current-password" onChange={e => setAuthPassword(e.target.value)} onKeyDown={e => e.key === 'Enter' && signInAdmin()} />
+											</div>
+										</>
+									) : (
+										<>
+											<div style={{ textAlign: 'center', fontSize: 14, color: C.dimLess, marginBottom: 8 }}>Enter your 4-digit PIN</div>
+											<div className="pin-dots">{pinDots}</div>
+											<div className="pin-grid">
+												{pinKeys.map((key) => {
+													if (key === '') return <button key="blank" className="pin-key" style={{ visibility: 'hidden' }} disabled></button>;
+													if (key === 'Del') return <button key="del" className="pin-key" onClick={() => setAuthPin(prev => prev.slice(0, -1))}>Del</button>;
+													return <button key={key} className="pin-key" onClick={() => setAuthPin(prev => (prev.length < 4 ? prev + String(key) : prev))}>{key}</button>;
+												})}
+											</div>
+										</>
+									)}
+									{authError ? <div className="auth-error">{authError}</div> : null}
+									<div className="auth-row">
+										{authTab === 'admin' ? <button style={{ ...S.btn(), flex: 1 }} onClick={signInAdmin}>Sign in</button> : <button style={{ ...S.btn(), flex: 1 }} onClick={signInPlayer}>Sign in</button>}
+										<button style={{ ...S.ghost, flex: 1 }} onClick={() => { setAuthPin(''); setAuthPassword(''); setAuthError(''); }}>Clear</button>
+									</div>
+								</div>
+								{!authSupabase?.client && <div className="auth-error">Supabase config is missing. Add config/config.json to use the same Pool Score login methods.</div>}
+							</div>
+						</div>
+					</div>
+				);
+			}
+
+			if (loading) return <div style={{ ...S.app, display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}><span style={{ fontFamily: C.serif, fontSize: 18, color: C.gold }}>Loading your plan…</span></div>;
+
+			if (setup) return (
+				<div style={{ ...S.app, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: 24 }}>
+					<div style={{ maxWidth: 420, width: '100%' }}>
+						<div style={{ textAlign: 'center', marginBottom: 36 }}>
+							<div style={{ fontFamily: C.mono, fontSize: 10, letterSpacing: '0.25em', color: C.gold, marginBottom: 14 }}>3-YEAR DEVELOPMENT PLAN</div>
+							<h1 style={{ fontFamily: C.serif, fontSize: 34, fontWeight: 900, color: C.chalk, margin: '0 0 10px', lineHeight: 1.1 }}>No Table,<br /><em style={{ color: C.gold }}>No Excuse.</em></h1>
+							<p style={{ color: C.dim, fontSize: 14, lineHeight: 1.65, margin: 0 }}>A structured 3-year plan from strong local player to challenging elite NSW and national level.</p>
+						</div>
+						<div style={S.card}>
+							<label style={S.label}>Your Name</label>
+							<input style={{ ...S.input, marginBottom: 16 }} placeholder="Enter your name…" value={setupName} onChange={e => setSetupName(e.target.value)} onKeyDown={e => e.key === 'Enter' && finishSetup()} />
+							<label style={S.label}>Plan Start Date</label>
+							<input type="date" style={{ ...S.input, marginBottom: 22 }} value={setupDate} onChange={e => setSetupDate(e.target.value)} />
+							<button style={{ ...S.btn(), width: '100%', padding: 14, fontSize: 15 }} onClick={finishSetup}>Begin the Journey →</button>
+							<button style={{ ...S.ghost, width: '100%', marginTop: 10 }} onClick={doAuthOnlySignOut}>Sign out</button>
+						</div>
+					</div>
+				</div>
+			);
+
+			const phasePct = Math.min(100, Math.max(0, Math.round((week - phase.weeks[0]) / (phase.weeks[1] - phase.weeks[0]) * 100)));
+			const sessionsAll = data.sessions || [];
+			const milestonesAll = data.milestones || {};
+			const totalM = PHASES.reduce((a, p) => a + p.quarters.reduce((b, q) => b + q.milestones.length, 0), 0);
+			const doneM = Object.values(milestonesAll).filter(Boolean).length;
+			const transitionPlan = getTransitionPlan(fromGame, toGame);
+			const fromFormatInfo = GAME_FORMATS[fromGame];
+			const toFormatInfo = GAME_FORMATS[toGame];
+			const RUNOUT_SETS = [
+				{ id: 'rasson', label: 'Ultimate Pool', color: C.gold, images: Array.from({ length: 21 }, (_, i) => `images/Runouts/Rasson_Runout_${i + 1}.png`) },
+				{ id: 'blackball', label: 'Blackball', color: C.blue, images: Array.from({ length: 10 }, (_, i) => `images/Runouts/Blackball_Runout_${i + 1}.png`) },
+			];
+			const runoutPatternImages = RUNOUT_SETS.find(s => s.id === runoutSet)?.images ?? RUNOUT_SETS[0].images;
+			const runoutSetColor = RUNOUT_SETS.find(s => s.id === runoutSet)?.color ?? C.gold;
+
+			const todayFocus = () => {
+				const d = new Date().getDay();
+				if (d === 1) return phase.weekSessions[0];
+				if (d === 3) return phase.weekSessions[1];
+				if (d === 5 || d === 6) return phase.weekSessions[2];
+				return phase.weekSessions[Math.min(3, phase.weekSessions.length - 1)];
+			};
+			const today = todayFocus();
+
+			const sessThisWeek = sessionsAll.filter(s => {
+				const sw = Math.floor((new Date(s.date) - new Date(data.startDate)) / (7 * 24 * 3600 * 1000)) + 1;
+				return sw === week;
+			});
+
+			const weekCounts = (() => {
+				const map = {};
+				sessionsAll.forEach(s => {
+					const sw = Math.floor((new Date(s.date) - new Date(data.startDate)) / (7 * 24 * 3600 * 1000)) + 1;
+					map[sw] = (map[sw] || 0) + 1;
+				});
+				const start = Math.max(1, week - 11);
+				return Array.from({ length: week - start + 1 }, (_, i) => ({ w: `W${start + i}`, n: map[start + i] || 0 }));
+			})();
+
+			const navTabs = [
+				{ id: 'dash', label: 'Dashboard', Icon: Home },
+				{ id: 'plan', label: 'The Plan', Icon: Calendar },
+				{ id: 'transition', label: 'Transitions', Icon: Award },
+				{ id: 'drills', label: 'Drills', Icon: Target },
+				{ id: 'extra', label: 'Extra Drills', Icon: Flame },
+				{ id: 'runout-patterns', label: 'Runout Patterns', Icon: ChevronRight },
+				{ id: 'progress', label: 'Progress', Icon: TrendingUp },
+			];
+
+			return (
+				<div style={S.app}>
+					<header style={{ background: C.panel, borderBottom: `1px solid ${C.border}`, padding: '12px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+						<div>
+							<div style={{ fontFamily: C.mono, fontSize: 9, letterSpacing: '0.28em', color: C.gold, textTransform: 'uppercase', marginBottom: 2 }}>Pool Development</div>
+							<div style={{ fontFamily: C.serif, fontSize: 18, fontWeight: 900, color: C.gold }}>No Table, No Excuse</div>
+						</div>
+						<div style={{ textAlign: 'right', display: 'flex', alignItems: 'center', gap: 10 }}>
+							<div>
+								<div style={{ fontFamily: C.mono, fontSize: 11, color: C.chalk }}>{data.playerName}</div>
+								<div style={{ fontFamily: C.mono, fontSize: 10, color: phase.color }}>Week {week} · Phase {phase.id}/3</div>
+							</div>
+							<button style={S.ghost} onClick={doLogout}>Sign out</button>
+						</div>
+					</header>
+
+					<nav style={{ display: 'flex', background: C.panel, borderBottom: `1px solid ${C.border}`, overflowX: 'auto' }}>
+						{navTabs.map(({ id, label, Icon }) => (
+							<button key={id} onClick={() => setTab(id)} style={{ background: 'none', border: 'none', borderBottom: tab === id ? `2px solid ${C.gold}` : '2px solid transparent', color: tab === id ? C.gold : C.dim, fontFamily: C.sans, fontSize: 13, fontWeight: tab === id ? 600 : 400, padding: '11px 16px', cursor: 'pointer', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 }}>
+								<Icon size={13} />{label}
+							</button>
+						))}
+					</nav>
+
+					{tab === 'dash' && (
+						<div style={{ padding: '18px 16px', maxWidth: 640, margin: '0 auto' }}>
+							<div style={{ ...S.card, background: `linear-gradient(135deg, ${C.felt} 0%, ${C.panel} 100%)`, borderColor: phase.color + '45', position: 'relative', overflow: 'hidden' }}>
+								<div style={{ position: 'absolute', top: -30, right: -30, width: 120, height: 120, borderRadius: '50%', border: `1px solid ${phase.color}18` }} />
+								<span style={{ ...S.label, color: phase.color }}>Phase {phase.id} of 3 · Week {week} of 156</span>
+								<h2 style={{ ...S.h2, color: phase.color, fontSize: 22 }}>{phase.name}</h2>
+								<p style={{ color: C.dim, fontSize: 13, margin: '3px 0 14px' }}>{phase.tag}</p>
+								<div style={{ background: C.bg, borderRadius: 4, height: 5, overflow: 'hidden', marginBottom: 6 }}>
+									<div style={{ background: phase.color, height: '100%', width: `${phasePct}%`, borderRadius: 4 }} />
+								</div>
+								<div style={{ display: 'flex', justifyContent: 'space-between' }}>
+									<span style={{ fontFamily: C.mono, fontSize: 9, color: C.dim }}>Wk {phase.weeks[0]}</span>
+									<span style={{ fontFamily: C.mono, fontSize: 9, color: phase.color }}>{phasePct}% through phase</span>
+									<span style={{ fontFamily: C.mono, fontSize: 9, color: C.dim }}>Wk {phase.weeks[1]}</span>
+								</div>
+							</div>
+
+							<div style={{ ...S.card, borderLeft: `3px solid ${C.gold}`, borderRadius: '0 10px 10px 0' }}>
+								<span style={S.label}>Today's Focus</span>
+								<div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+									<div style={{ background: C.gold + '20', borderRadius: 8, padding: '8px 10px', fontSize: 20, flexShrink: 0 }}>🎯</div>
+									<div>
+										<div style={{ fontWeight: 600, fontSize: 15, marginBottom: 3 }}>{today.focus}</div>
+										<div style={{ color: C.dim, fontSize: 13, lineHeight: 1.55 }}>{today.note}</div>
+									</div>
+								</div>
+							</div>
+
+							{qInfo && (() => {
+								const mg = qInfo.quarter.months.find(m => m.n === month);
+								return mg ? (
+									<div style={{ ...S.card, borderLeft: `3px solid ${C.blue}`, borderRadius: '0 10px 10px 0' }}>
+										<span style={{ ...S.label, color: C.blue }}>Month {month} Goal</span>
+										<p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: C.chalk }}>{mg.goal}</p>
+									</div>
+								) : null;
+							})()}
+
+							<div style={S.card}>
+								<span style={S.label}>This Week · {sessThisWeek.length} session{sessThisWeek.length !== 1 ? 's' : ''} logged</span>
+								<div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+									{[['technical', '🎯', 'Drills'], ['safety', '🧠', 'Safety'], ['match', '⚔️', 'Match'], ['home', '🏠', 'Home']].map(([t, em, lbl]) => {
+										const done = sessThisWeek.some(s => s.type === t);
+										return (
+											<div key={t} style={{ background: done ? C.gold + '22' : C.bg, border: `1px solid ${done ? C.gold : C.border}`, borderRadius: 20, padding: '5px 12px', fontSize: 12, color: done ? C.gold : C.dim, display: 'flex', gap: 5, alignItems: 'center' }}>
+												{done && <Check size={11} color={C.gold} />}{em} {lbl}
+											</div>
+										);
+									})}
+								</div>
+								<button style={S.btn()} onClick={() => setShowLog(true)}>+ Log Session</button>
+							</div>
+
+							<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
+								{[['Sessions', sessionsAll.length, C.gold], ['Milestones', `${doneM}/${totalM}`, C.green], ['Year', Math.ceil(week / 52), C.blue]].map(([lbl, val, col]) => (
+									<div key={lbl} style={{ ...S.card, marginBottom: 0, textAlign: 'center', padding: '14px 8px' }}>
+										<div style={{ fontFamily: C.serif, fontSize: 24, fontWeight: 900, color: col }}>{val}</div>
+										<div style={{ color: C.dim, fontSize: 11, marginTop: 3 }}>{lbl}</div>
+									</div>
+								))}
+							</div>
+
+							<div style={{ ...S.card, marginTop: 12, background: C.felt + 'aa', borderColor: phase.color + '30' }}>
+								<span style={{ ...S.label, color: phase.color }}>Phase Focus</span>
+								<p style={{ margin: 0, fontSize: 13, color: C.dimLess, lineHeight: 1.6 }}>{phase.description}</p>
+							</div>
+						</div>
+					)}
+
+					{tab === 'plan' && (
+						<div style={{ padding: '18px 16px', maxWidth: 640, margin: '0 auto' }}>
+							<div style={{ marginBottom: 22 }}>
+								<span style={S.label}>3-Year Roadmap</span>
+								<h2 style={S.h2}>Your Journey to Elite Level</h2>
+								<p style={{ color: C.dim, fontSize: 13, margin: '4px 0 0', lineHeight: 1.6 }}>Expand any phase or quarter. Tap milestones to mark them done.</p>
+							</div>
+
+							{PHASES.map(p => {
+								const isExp = expandPhase === p.id;
+								const isCur = phase.id === p.id;
+								const qTotal = p.quarters.reduce((a, q) => a + q.milestones.length, 0);
+								const qDone = p.quarters.reduce((a, q) => a + q.milestones.filter((_, i) => milestonesAll[`${q.id}-${i}`]).length, 0);
+
+								return (
+									<div key={p.id} style={{ ...S.card, padding: 0, overflow: 'hidden', borderColor: isCur ? p.color + '45' : C.border, marginBottom: 14 }}>
+										<button onClick={() => setExpandPhase(isExp ? null : p.id)}
+											style={{ width: '100%', background: 'none', border: 'none', cursor: 'pointer', padding: '16px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+											<div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+												<div style={{ width: 38, height: 38, borderRadius: '50%', background: p.color + '18', border: `2px solid ${p.color}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: C.serif, fontWeight: 900, color: p.color, fontSize: 15, flexShrink: 0 }}>{p.id}</div>
+												<div style={{ textAlign: 'left' }}>
+													<div style={{ fontFamily: C.serif, fontSize: 15, fontWeight: 700, color: C.chalk }}>{p.name}</div>
+													<div style={{ fontFamily: C.mono, fontSize: 9, letterSpacing: '0.15em', color: p.color, textTransform: 'uppercase' }}>Months {p.weeks[0] <= 26 ? '1–6' : p.weeks[0] <= 78 ? '7–18' : '19–36'} · {p.tag}</div>
+												</div>
+											</div>
+											<div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+												{isCur && <span style={{ background: p.color + '22', color: p.color, fontSize: 9, fontFamily: C.mono, padding: '3px 8px', borderRadius: 10, letterSpacing: '0.1em' }}>NOW</span>}
+												<span style={{ fontFamily: C.mono, fontSize: 11, color: C.dim }}>{qDone}/{qTotal}</span>
+												{isExp ? <ChevronUp size={15} color={C.dim} /> : <ChevronDown size={15} color={C.dim} />}
+											</div>
+										</button>
+
+										{isExp && (
+											<div style={{ borderTop: `1px solid ${C.border}`, padding: '14px 18px 18px' }}>
+												<p style={{ color: C.dim, fontSize: 13, lineHeight: 1.6, marginBottom: 16 }}>{p.description}</p>
+
+												<span style={S.label}>Weekly Session Template</span>
+												<div style={{ marginBottom: 18 }}>
+													{p.weekSessions.map((ws, i) => (
+														<div key={i} style={{ display: 'flex', gap: 12, padding: '9px 0', borderBottom: `1px solid ${C.border}`, alignItems: 'flex-start' }}>
+															<span style={{ fontFamily: C.mono, fontSize: 9, color: p.color, letterSpacing: '0.1em', whiteSpace: 'nowrap', paddingTop: 2, minWidth: 68 }}>{ws.label}</span>
+															<div>
+																<div style={{ fontSize: 13, fontWeight: 600, marginBottom: 3, color: C.chalk }}>{ws.focus}</div>
+																<div style={{ fontSize: 12, color: C.dim, lineHeight: 1.5 }}>{ws.note}</div>
+															</div>
+														</div>
+													))}
+												</div>
+
+												{p.quarters.map(q => {
+													const isQExp = expandQ === q.id;
+													const isQCur = week >= q.weeks[0] && week <= q.weeks[1];
+													const qD = q.milestones.filter((_, i) => milestonesAll[`${q.id}-${i}`]).length;
+
+													return (
+														<div key={q.id} style={{ background: C.bg, borderRadius: 8, marginBottom: 8, overflow: 'hidden', border: `1px solid ${isQCur ? p.color + '35' : C.border}` }}>
+															<button onClick={() => setExpandQ(isQExp ? null : q.id)}
+																style={{ width: '100%', background: 'none', border: 'none', cursor: 'pointer', padding: '11px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+																<div style={{ textAlign: 'left' }}>
+																	<div style={{ fontFamily: C.mono, fontSize: 10, color: p.color, letterSpacing: '0.1em' }}>{q.label}</div>
+																	<div style={{ fontSize: 12, color: C.dim, marginTop: 2 }}>{q.focus}</div>
+																</div>
+																<div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+																	{isQCur && <span style={{ width: 7, height: 7, borderRadius: '50%', background: p.color, display: 'inline-block' }} />}
+																	<span style={{ fontFamily: C.mono, fontSize: 10, color: C.dim }}>{qD}/{q.milestones.length}</span>
+																	{isQExp ? <ChevronUp size={13} color={C.dim} /> : <ChevronDown size={13} color={C.dim} />}
+																</div>
+															</button>
+
+															{isQExp && (
+																<div style={{ borderTop: `1px solid ${C.border}`, padding: '12px 14px 14px' }}>
+																	<span style={S.label}>Monthly Goals</span>
+																	{q.months.map(mo => (
+																		<div key={mo.n} style={{ display: 'flex', gap: 10, padding: '9px 0', borderBottom: `1px solid ${C.border}` }}>
+																			<span style={{ fontFamily: C.mono, fontSize: 9, color: p.color, whiteSpace: 'nowrap', paddingTop: 2, minWidth: 22 }}>M{mo.n}</span>
+																			<span style={{ fontSize: 13, color: C.dim, lineHeight: 1.55 }}>{mo.goal}</span>
+																		</div>
+																	))}
+																	<div style={{ marginTop: 14 }}>
+																		<span style={S.label}>Quarter Milestones</span>
+																		{q.milestones.map((m, i) => {
+																			const key = `${q.id}-${i}`;
+																			const done = !!milestonesAll[key];
+																			return (
+																				<button key={i} onClick={() => toggleM(key)}
+																					style={{ display: 'flex', gap: 10, padding: '8px 0', background: 'none', border: 'none', cursor: 'pointer', width: '100%', alignItems: 'flex-start', textAlign: 'left' }}>
+																					<div style={{ width: 18, height: 18, borderRadius: 4, border: `2px solid ${done ? p.color : C.border}`, background: done ? p.color : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 }}>
+																						{done && <Check size={10} color={C.bg} strokeWidth={3} />}
+																					</div>
+																					<span style={{ fontSize: 13, color: done ? C.chalk : C.dim, lineHeight: 1.5 }}>{m}</span>
+																				</button>
+																			);
+																		})}
+																	</div>
+																</div>
+															)}
+														</div>
+													);
+												})}
+											</div>
+										)}
+									</div>
+								);
+							})}
+						</div>
+					)}
+
+					{tab === 'drills' && (
+						<div style={{ padding: '18px 16px', maxWidth: 640, margin: '0 auto' }}>
+							<div style={{ marginBottom: 20 }}>
+								<span style={S.label}>Drill Library</span>
+								<h2 style={S.h2}>Uplift & Maintenance</h2>
+								<p style={{ color: C.dim, fontSize: 13, margin: '4px 0 0', lineHeight: 1.6 }}>Uplift drills push you beyond current capability. Maintenance drills prevent regression. Know which you're doing and why.</p>
+							</div>
+
+							{[['uplift', C.gold, '↑ Uplift Drills'], ['maint', C.blue, '✓ Maintenance Drills']].map(([type, col, heading]) => (
+								<div key={type} style={{ marginBottom: 20 }}>
+									<span style={{ ...S.label, color: col, marginBottom: 10 }}>{heading}</span>
+									{DRILLS.filter(d => d.type === type).map(drill => {
+										const hist = drillHistory(drill.id);
+										const last = hist.length > 0 ? hist[hist.length - 1].score : null;
+										const isExp = expandDrill === drill.id;
+										const col2 = scoreColor(drill, last);
+
+										return (
+											<div key={drill.id} style={{ ...S.card, padding: 0, overflow: 'hidden' }}>
+												<button onClick={() => setExpandDrill(isExp ? null : drill.id)}
+													style={{ width: '100%', background: 'none', border: 'none', cursor: 'pointer', padding: '13px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+													<div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+														<div style={{ width: 34, height: 34, borderRadius: 7, background: col + '18', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+															{type === 'uplift' ? <Target size={15} color={col} /> : <Check size={15} color={col} />}
+														</div>
+														<div style={{ textAlign: 'left' }}>
+															<div style={{ fontSize: 14, fontWeight: 600, color: C.chalk }}>{drill.name}</div>
+															<div style={{ fontSize: 11, color: C.dim }}>{drill.target}</div>
+														</div>
+													</div>
+													<div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+														{last !== null && <span style={{ fontFamily: C.mono, fontSize: 13, fontWeight: 600, color: col2 }}>{last}</span>}
+														{drill.phase === 2 && phase.id < 2 && <span style={{ fontFamily: C.mono, fontSize: 9, color: C.dim, background: C.bg, padding: '2px 6px', borderRadius: 4 }}>PH2</span>}
+														{isExp ? <ChevronUp size={14} color={C.dim} /> : <ChevronDown size={14} color={C.dim} />}
+													</div>
+												</button>
+
+												{isExp && (
+													<div style={{ borderTop: `1px solid ${C.border}`, padding: '14px 16px' }}>
+														<DrillDiagram drill={drill} />
+														<p style={{ color: C.dim, fontSize: 13, lineHeight: 1.6, marginBottom: 12 }}>{drill.desc}</p>
+														<div style={{ background: C.bg, borderRadius: 7, padding: '10px 12px', marginBottom: 14 }}>
+															<span style={{ ...S.label, color: C.gold, marginBottom: 4 }}>How To</span>
+															<p style={{ color: C.dim, fontSize: 12, lineHeight: 1.55, margin: 0 }}>{drill.how}</p>
+														</div>
+														<div style={{ background: col + '12', border: `1px solid ${col}28`, borderRadius: 7, padding: '8px 12px', marginBottom: 14 }}>
+															<span style={{ fontFamily: C.mono, fontSize: 9, letterSpacing: '0.2em', color: col, textTransform: 'uppercase' }}>Target</span>
+															<p style={{ margin: '3px 0 0', fontSize: 13, color: C.chalk }}>{drill.goal}</p>
+														</div>
+														{hist.length > 1 && (
+															<div style={{ marginBottom: 14 }}>
+																<span style={{ ...S.label, marginBottom: 8 }}>Score History</span>
+																<SimpleLineChart data={hist} max={drill.max} warn={drill.warn} reverse={drill.reverse} />
+															</div>
+														)}
+														<span style={S.label}>Log a Score</span>
+														<div style={{ display: 'flex', gap: 8 }}>
+															<input type="number" style={{ ...S.input, flex: 1 }} placeholder={`Score (0–${drill.max})`} value={drillScore} onChange={e => setDrillScore(e.target.value)} min={0} max={drill.max} />
+															<button style={S.btn()} onClick={() => logDrillScore(drill.id)}>Log</button>
+														</div>
+													</div>
+												)}
+											</div>
+										);
+									})}
+								</div>
+							))}
+
+							<div style={{ ...S.card, borderColor: C.green + '35' }}>
+								<span style={{ ...S.label, color: C.green }}>Home Practice — No Table Needed</span>
+								{HOME.map((h, i) => (
+									<div key={h.id} style={{ padding: '10px 0', borderBottom: i < HOME.length - 1 ? `1px solid ${C.border}` : 'none' }}>
+										<div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+											<span style={{ fontSize: 13, fontWeight: 600 }}>{h.name}</span>
+											<span style={{ fontFamily: C.mono, fontSize: 10, color: C.green }}>{h.time}</span>
+										</div>
+										<p style={{ color: C.dim, fontSize: 12, lineHeight: 1.55, margin: 0 }}>{h.desc}</p>
+									</div>
+								))}
+							</div>
+						</div>
+					)}
+
+					{tab === 'transition' && (
+						<div style={{ padding: '18px 16px', maxWidth: 640, margin: '0 auto' }}>
+							<div style={{ marginBottom: 22 }}>
+								<span style={S.label}>Format Transition Planner</span>
+								<h2 style={S.h2}>Maintain Your Standard, Learn a New Code</h2>
+								<p style={{ color: C.dim, fontSize: 13, margin: '4px 0 0', lineHeight: 1.6 }}>Pick the game you are coming from and the one you are moving into. The planner shows transferable strengths, the real gaps to solve, and a 3-month bridge to make the switch successful.</p>
+							</div>
+
+							<div style={{ ...S.card, marginBottom: 16 }}>
+								<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+									<div>
+										<label style={S.label}>From</label>
+										<select style={S.input} value={fromGame} onChange={e => setFromGame(e.target.value)}>
+											{Object.entries(GAME_FORMATS).map(([key, format]) => (
+												<option key={key} value={key}>{format.name}</option>
+											))}
+										</select>
+									</div>
+									<div>
+										<label style={S.label}>To</label>
+										<select style={S.input} value={toGame} onChange={e => setToGame(e.target.value)}>
+											{Object.entries(GAME_FORMATS).map(([key, format]) => (
+												<option key={key} value={key}>{format.name}</option>
+											))}
+										</select>
+									</div>
+								</div>
+							</div>
+
+							<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
+								{[[fromFormatInfo, 'From Game', C.blue], [toFormatInfo, 'To Game', C.green]].map(([format, label, color]) => (
+									<div key={label} style={{ ...S.card, marginBottom: 0, borderColor: color + '35' }}>
+										<span style={{ ...S.label, color }}>{label}</span>
+										<div style={{ fontFamily: C.serif, fontSize: 18, fontWeight: 700, color: C.chalk, marginBottom: 10 }}>{format.name}</div>
+										<div style={{ background: color + '12', border: `1px solid ${color}30`, borderRadius: 8, padding: '10px 12px', marginBottom: 12 }}>
+											<span style={{ ...S.label, color, marginBottom: 4 }}>Key Skill Transfer</span>
+											<div style={{ fontSize: 12, color: C.chalk, lineHeight: 1.55 }}>{format.keyTransfer}</div>
+										</div>
+										<div style={{ marginBottom: 12 }}>
+											<span style={{ ...S.label, color, marginBottom: 5 }}>Visual Profile</span>
+											<div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+												{[
+													`Table: ${format.profile.table}`,
+													`Pockets: ${format.profile.pockets}`,
+													`Style: ${format.profile.style}`
+												].map((item, index) => (
+													<span key={index} style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 999, padding: '6px 10px', fontSize: 11, color: C.dimLess, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+														<span style={{ color }}>{index === 0 ? '▦' : index === 1 ? '◔' : '◉'}</span>{item}
+													</span>
+												))}
+											</div>
+										</div>
+										<div style={{ marginBottom: 12 }}>
+											<span style={{ ...S.label, color, marginBottom: 5 }}>Rules Differences</span>
+											{format.rules.map((item, index) => (
+												<div key={index} style={{ fontSize: 12, color: C.dimLess, lineHeight: 1.55, padding: '5px 0' }}>{item}</div>
+											))}
+										</div>
+										<div>
+											<span style={{ ...S.label, color, marginBottom: 5 }}>Equipment Differences</span>
+											{format.equipment.map((item, index) => (
+												<div key={index} style={{ fontSize: 12, color: C.dimLess, lineHeight: 1.55, padding: '5px 0' }}>{item}</div>
+											))}
+										</div>
+										<div style={{ marginTop: 12 }}>
+											<span style={{ ...S.label, color, marginBottom: 5 }}>League / Event Notes</span>
+											{format.ruleVariants.map((item, index) => (
+												<div key={index} style={{ fontSize: 12, color: C.dimLess, lineHeight: 1.55, padding: '5px 0' }}>{item}</div>
+											))}
+										</div>
+									</div>
+								))}
+							</div>
+
+							<div style={{ ...S.card, background: `linear-gradient(135deg, ${C.felt} 0%, ${C.panel} 100%)`, borderColor: C.gold + '45' }}>
+								<span style={{ ...S.label, color: C.gold }}>{transitionPlan.title}</span>
+								<p style={{ margin: 0, color: C.dimLess, fontSize: 13, lineHeight: 1.7 }}>{transitionPlan.summary}</p>
+							</div>
+
+							<div style={{ ...S.card, borderColor: C.green + '35' }}>
+								<span style={{ ...S.label, color: C.green }}>Transferable Strengths</span>
+								{transitionPlan.transfer.map((item, index) => (
+									<div key={index} style={{ display: 'flex', gap: 10, padding: '8px 0', borderBottom: index < transitionPlan.transfer.length - 1 ? `1px solid ${C.border}` : 'none', alignItems: 'flex-start' }}>
+										<span style={{ color: C.green, paddingTop: 1 }}><Check size={12} color={C.green} /></span>
+										<span style={{ fontSize: 13, color: C.chalk, lineHeight: 1.55 }}>{item}</span>
+									</div>
+								))}
+							</div>
+
+							<div style={{ ...S.card, borderColor: C.blue + '35' }}>
+								<span style={{ ...S.label, color: C.blue }}>Main Differences To Solve</span>
+								{transitionPlan.differences.map((item, index) => (
+									<div key={index} style={{ padding: '10px 0', borderBottom: index < transitionPlan.differences.length - 1 ? `1px solid ${C.border}` : 'none' }}>
+										<div style={{ fontSize: 13, fontWeight: 600, color: C.chalk, marginBottom: 3 }}>{item.label}</div>
+										<div style={{ fontSize: 12, color: C.dim, lineHeight: 1.55 }}>{item.detail}</div>
+									</div>
+								))}
+							</div>
+
+							<div style={{ marginBottom: 16 }}>
+								<span style={{ ...S.label, marginBottom: 10 }}>3-Month Bridge Plan</span>
+								{transitionPlan.months.map(monthPlan => (
+									<div key={monthPlan.label} style={{ ...S.card, marginBottom: 12 }}>
+										<div style={{ fontFamily: C.mono, fontSize: 10, letterSpacing: '0.14em', color: C.gold, textTransform: 'uppercase', marginBottom: 4 }}>{monthPlan.label}</div>
+										<div style={{ fontFamily: C.serif, fontSize: 18, fontWeight: 700, color: C.chalk, marginBottom: 8 }}>{monthPlan.focus}</div>
+										{monthPlan.items.map((item, index) => (
+											<div key={index} style={{ display: 'flex', gap: 10, padding: '7px 0', borderBottom: index < monthPlan.items.length - 1 ? `1px solid ${C.border}` : 'none', alignItems: 'flex-start' }}>
+												<span style={{ color: C.gold, paddingTop: 1 }}><ChevronRight size={12} color={C.gold} /></span>
+												<span style={{ fontSize: 13, color: C.dimLess, lineHeight: 1.55 }}>{item}</span>
+											</div>
+										))}
+									</div>
+								))}
+							</div>
+
+							<div style={{ ...S.card, marginBottom: 16 }}>
+								<span style={S.label}>Suggested Weekly Rhythm</span>
+								{transitionPlan.weekly.map((item, index) => (
+									<div key={index} style={{ display: 'flex', gap: 10, padding: '8px 0', borderBottom: index < transitionPlan.weekly.length - 1 ? `1px solid ${C.border}` : 'none', alignItems: 'flex-start' }}>
+										<span style={{ color: C.gold, paddingTop: 1 }}><Award size={12} color={C.gold} /></span>
+										<span style={{ fontSize: 13, color: C.chalk, lineHeight: 1.55 }}>{item}</span>
+									</div>
+								))}
+							</div>
+
+							<div style={{ ...S.card, borderColor: C.gold + '35' }}>
+								<span style={{ ...S.label, color: C.gold }}>Maintenance While You Transition</span>
+								{transitionPlan.maintenance.map((item, index) => (
+									<div key={index} style={{ display: 'flex', gap: 10, padding: '8px 0', borderBottom: index < transitionPlan.maintenance.length - 1 ? `1px solid ${C.border}` : 'none', alignItems: 'flex-start' }}>
+										<span style={{ color: C.gold, paddingTop: 1 }}><Flame size={12} color={C.gold} /></span>
+										<span style={{ fontSize: 13, color: C.dimLess, lineHeight: 1.55 }}>{item}</span>
+									</div>
+								))}
+							</div>
+						</div>
+					)}
+
+					{tab === 'runout-patterns' && (
+						<div style={{ padding: '18px 16px', maxWidth: 640, margin: '0 auto' }}>
+							<div style={{ marginBottom: 20 }}>
+								<span style={S.label}>Runout Patterns</span>
+								<h2 style={S.h2}>A Real-Life Digital Twin of Completed Runouts</h2>
+								<p style={{ color: C.dim, fontSize: 13, margin: '4px 0 0', lineHeight: 1.6 }}>These patterns are a real-life digital twin of the runouts Ultimate Pool pros have already completed, and each one begins from the first ball marked with an arrow.</p>
+								<p style={{ color: C.dim, fontSize: 13, margin: '4px 0 0', lineHeight: 1.6 }}>As an added challenge, some layouts may also be cleared by switching colours, but that variation is not tested by anyone.</p>
+							</div>
+
+							<div style={{ ...S.card, borderColor: C.gold + '35', marginBottom: 16 }}>
+								<span style={{ ...S.label, color: C.gold }}>How to Read the Patterns</span>
+								<p style={{ margin: 0, fontSize: 13, color: C.chalk, lineHeight: 1.6 }}>Start from the arrowed first ball, map the finish before you shoot, and treat each layout like a live match twin rather than a static diagram.</p>
+							</div>
+
+					
+
+							<div style={{ marginBottom: 16 }}>
+								<span style={S.label}>Runout Carousel</span>
+								<div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+									{RUNOUT_SETS.map(rs => (
+										<button key={rs.id} onClick={() => { setRunoutSet(rs.id); setRunoutIndex(0); }}
+											style={{ flex: 1, background: runoutSet === rs.id ? rs.color + '22' : C.panel, border: `1.5px solid ${runoutSet === rs.id ? rs.color : C.border}`, borderRadius: 8, padding: '10px 6px', cursor: 'pointer', textAlign: 'center', color: runoutSet === rs.id ? rs.color : C.dim, fontFamily: C.sans, fontWeight: runoutSet === rs.id ? 700 : 400, fontSize: 13, transition: 'all 150ms' }}>
+											{rs.label}
+											<div style={{ fontFamily: C.mono, fontSize: 9, marginTop: 3, opacity: 0.7 }}>{rs.images.length} patterns</div>
+										</button>
+									))}
+								</div>
+								<div style={{ ...S.card, marginBottom: 0, padding: 0, overflow: 'hidden' }}>
+									<div style={{ position: 'relative', background: C.bg, borderRadius: 6, aspectRatio: '16 / 9', overflow: 'hidden' }}>
+										<div style={{ position: 'absolute', top: '50%', left: '50%', width: '55.9%', height: '177.8%', transform: 'translate(-50%, -50%) rotate(90deg)', transformOrigin: 'center center', overflow: 'hidden', borderRadius: 6 }}>
+											<img src={runoutPatternImages[runoutIndex]} alt={`Runout pattern ${runoutIndex + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+										</div>
+									</div>
+									<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', gap: 12 }}>
+										<button onClick={() => setRunoutIndex(Math.max(0, runoutIndex - 1))} disabled={runoutIndex === 0} style={{ background: runoutIndex === 0 ? C.border : runoutSetColor, color: C.bg, border: 'none', borderRadius: 6, padding: '8px 12px', cursor: runoutIndex === 0 ? 'not-allowed' : 'pointer', fontWeight: 600, opacity: runoutIndex === 0 ? 0.5 : 1 }}>← Prev</button>
+										<div style={{ textAlign: 'center', flex: 1 }}>
+											<div style={{ fontFamily: C.mono, fontSize: 10, color: C.dim, letterSpacing: '0.1em' }}>PATTERN {runoutIndex + 1} OF {runoutPatternImages.length}</div>
+										</div>
+										<button onClick={() => setRunoutIndex(Math.min(runoutPatternImages.length - 1, runoutIndex + 1))} disabled={runoutIndex === runoutPatternImages.length - 1} style={{ background: runoutIndex === runoutPatternImages.length - 1 ? C.border : runoutSetColor, color: C.bg, border: 'none', borderRadius: 6, padding: '8px 12px', cursor: runoutIndex === runoutPatternImages.length - 1 ? 'not-allowed' : 'pointer', fontWeight: 600, opacity: runoutIndex === runoutPatternImages.length - 1 ? 0.5 : 1 }}>Next →</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					)}
+
+					{tab === 'progress' && (
+						<div style={{ padding: '18px 16px', maxWidth: 640, margin: '0 auto' }}>
+							<div style={{ marginBottom: 22 }}>
+								<span style={S.label}>Progress</span>
+								<h2 style={S.h2}>Your Development Arc</h2>
+							</div>
+
+							<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 16 }}>
+								{[['Week', week, C.gold], ['Sessions', sessionsAll.length, C.blue], ['Milestones', `${doneM}/${totalM}`, C.green]].map(([l, v, c]) => (
+									<div key={l} style={{ ...S.card, marginBottom: 0, textAlign: 'center', padding: '14px 8px' }}>
+										<div style={{ fontFamily: C.serif, fontSize: 22, fontWeight: 900, color: c }}>{v}</div>
+										<div style={{ color: C.dim, fontSize: 11, marginTop: 3 }}>{l}</div>
+									</div>
+								))}
+							</div>
+
+							<div style={{ ...S.card, marginBottom: 16 }}>
+								<span style={S.label}>Sessions per Week (last 12)</span>
+								{weekCounts.length === 0 ? (
+									<p style={{ color: C.dim, fontSize: 13 }}>No sessions logged yet.</p>
+								) : (
+									<SimpleBarChart data={weekCounts} target={3} />
+								)}
+								<p style={{ fontFamily: C.mono, fontSize: 10, color: C.dim, margin: '6px 0 0' }}>Gold line = 3 sessions/week target</p>
+							</div>
+
+							<div style={{ ...S.card, marginBottom: 16 }}>
+								<span style={S.label}>Drill Score Averages</span>
+								{DRILLS.map(drill => {
+									const hist = drillHistory(drill.id);
+									if (hist.length === 0) return null;
+									const avg = hist.reduce((a, b) => a + b.score, 0) / hist.length;
+									const pct = Math.min(100, (avg / drill.max) * 100);
+									const col = scoreColor(drill, avg);
+									return (
+										<div key={drill.id} style={{ marginBottom: 14 }}>
+											<div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
+												<span style={{ fontSize: 13, color: C.chalk }}>{drill.name}</span>
+												<span style={{ fontFamily: C.mono, fontSize: 12, color: col, fontWeight: 600 }}>{avg.toFixed(1)} avg · {hist.length} sessions</span>
+											</div>
+											<div style={{ background: C.bg, borderRadius: 4, height: 5, overflow: 'hidden' }}>
+												<div style={{ background: col, height: '100%', width: `${pct}%`, borderRadius: 4 }} />
+											</div>
+											<div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 3 }}>
+												<span style={{ fontFamily: C.mono, fontSize: 9, color: C.dim }}>0</span>
+												<span style={{ fontFamily: C.mono, fontSize: 9, color: C.gold }}>target: {drill.warn}</span>
+												<span style={{ fontFamily: C.mono, fontSize: 9, color: C.dim }}>{drill.max}</span>
+											</div>
+										</div>
+									);
+								})}
+								{DRILLS.every(d => drillHistory(d.id).length === 0) && (
+									<p style={{ color: C.dim, fontSize: 13, margin: 0 }}>Log drill scores from the Drills tab or via a session to see your averages here.</p>
+								)}
+							</div>
+
+							<div style={S.card}>
+								<span style={S.label}>Recent Sessions</span>
+								{sessionsAll.length === 0 ? (
+									<p style={{ color: C.dim, fontSize: 13, margin: 0 }}>No sessions yet. Tap Dashboard → + Log Session.</p>
+								) : [...sessionsAll].reverse().slice(0, 10).map(s => {
+									const icons = { technical: '🎯', safety: '🧠', match: '⚔️', home: '🏠' };
+									const labels = { technical: 'Technical Drills', safety: 'Safety & Strategy', match: 'Match Play', home: 'Home Practice' };
+									const drillCount = Object.keys(s.logs || {}).length;
+									return (
+										<div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderBottom: `1px solid ${C.border}`, alignItems: 'flex-start' }}>
+											<div>
+												<div style={{ fontSize: 13, marginBottom: 2 }}>{icons[s.type]} {labels[s.type] || s.type}</div>
+												{s.notes && <div style={{ fontSize: 11, color: C.dim }}>{s.notes.slice(0, 65)}{s.notes.length > 65 ? '…' : ''}</div>}
+												{drillCount > 0 && <div style={{ fontSize: 11, color: C.gold, marginTop: 2 }}>{drillCount} drill score{drillCount > 1 ? 's' : ''} logged</div>}
+											</div>
+											<span style={{ fontFamily: C.mono, fontSize: 10, color: C.dim, whiteSpace: 'nowrap', marginLeft: 10 }}>{s.date}</span>
+										</div>
+									);
+								})}
+							</div>
+						</div>
+					)}
+
+					{tab === 'extra' && (() => {
+					const EXTRA_LEVELS = [
+						{ id: 'beginner', label: 'Beginner', color: C.green, count: 14, desc: 'Foundation shots and positioning exercises to build core skills and consistency.' },
+						{ id: 'intermediate', label: 'Intermediate', color: C.gold, count: 17, desc: 'Pattern play, cue-ball control, and tactical decision-making challenges.' },
+						{ id: 'hard', label: 'Hard', color: C.red, count: 9, desc: 'Advanced positional sequences and pressure shots to test your limits.' },
+					];
+					const cur = EXTRA_LEVELS.find(l => l.id === extraLevel);
+					const imgs = Array.from({ length: cur.count }, (_, i) =>
+						`images/Drills/${cur.id.charAt(0).toUpperCase() + cur.id.slice(1)}_${i + 1}.png`
+					);
+					return (
+						<div style={{ padding: '18px 16px', maxWidth: 640, margin: '0 auto' }}>
+							<div style={{ marginBottom: 20 }}>
+								<span style={S.label}>Extension Drill Pack</span>
+								<h2 style={S.h2}>Challenge Drills</h2>
+								<p style={{ color: C.dim, fontSize: 13, margin: '4px 0 0', lineHeight: 1.6 }}>Browse drill diagrams by difficulty. No tracking required — use these to challenge yourself in new ways outside your regular session plan.</p>
+								<p style={{ color: C.dim, fontSize: 13, margin: '4px 0 0', lineHeight: 1.6 }}>Start ball in hand and run out the patterns to see if you can apply the base skills to more technical layouts.</p>
+								</div>
+
+							<div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
+								{EXTRA_LEVELS.map(lvl => (
+									<button key={lvl.id} onClick={() => { setExtraLevel(lvl.id); setExtraDrillIndex(0); }}
+										style={{ flex: 1, background: extraLevel === lvl.id ? lvl.color + '22' : C.panel, border: `1.5px solid ${extraLevel === lvl.id ? lvl.color : C.border}`, borderRadius: 8, padding: '10px 6px', cursor: 'pointer', textAlign: 'center', color: extraLevel === lvl.id ? lvl.color : C.dim, fontFamily: C.sans, fontWeight: extraLevel === lvl.id ? 700 : 400, fontSize: 13, transition: 'all 150ms' }}>
+										{lvl.label}
+										<div style={{ fontFamily: C.mono, fontSize: 9, marginTop: 3, opacity: 0.7 }}>{lvl.count} drills</div>
+									</button>
+								))}
+							</div>
+
+							<div style={{ ...S.card, borderColor: cur.color + '35', marginBottom: 20 }}>
+								<span style={{ ...S.label, color: cur.color }}>{cur.label} Level</span>
+								<p style={{ margin: 0, fontSize: 13, color: C.dim, lineHeight: 1.6 }}>{cur.desc}</p>
+							</div>
+
+							<div style={{ marginBottom: 16 }}>
+								<span style={S.label}>Challenge Carousel</span>
+								<div style={{ ...S.card, marginBottom: 0, padding: 0, overflow: 'hidden' }}>
+									<div style={{ position: 'relative', background: C.bg, borderRadius: 6, aspectRatio: '16 / 9', overflow: 'hidden' }}>
+										<div style={{ position: 'absolute', top: '50%', left: '50%', width: '55.9%', height: '177.8%', transform: 'translate(-50%, -50%) rotate(90deg)', transformOrigin: 'center center', overflow: 'hidden', borderRadius: 6 }}>
+											<img src={imgs[extraDrillIndex]} alt={`${cur.label} drill ${extraDrillIndex + 1}`} style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+										</div>
+									</div>
+									<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', gap: 12 }}>
+										<button onClick={() => setExtraDrillIndex(Math.max(0, extraDrillIndex - 1))} disabled={extraDrillIndex === 0} style={{ background: extraDrillIndex === 0 ? C.border : cur.color, color: C.bg, border: 'none', borderRadius: 6, padding: '8px 12px', cursor: extraDrillIndex === 0 ? 'not-allowed' : 'pointer', fontWeight: 600, opacity: extraDrillIndex === 0 ? 0.5 : 1 }}>← Prev</button>
+										<div style={{ textAlign: 'center', flex: 1 }}>
+											<div style={{ fontFamily: C.mono, fontSize: 10, color: C.dim, letterSpacing: '0.1em' }}>{cur.label.toUpperCase()} {extraDrillIndex + 1} OF {imgs.length}</div>
+										</div>
+										<button onClick={() => setExtraDrillIndex(Math.min(imgs.length - 1, extraDrillIndex + 1))} disabled={extraDrillIndex === imgs.length - 1} style={{ background: extraDrillIndex === imgs.length - 1 ? C.border : cur.color, color: C.bg, border: 'none', borderRadius: 6, padding: '8px 12px', cursor: extraDrillIndex === imgs.length - 1 ? 'not-allowed' : 'pointer', fontWeight: 600, opacity: extraDrillIndex === imgs.length - 1 ? 0.5 : 1 }}>Next →</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					);
+				})()}
+
+				{showLog && (
+						<div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.88)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', zIndex: 100, padding: '20px 16px', overflowY: 'auto' }}
+							onClick={e => { if (e.target === e.currentTarget) setShowLog(false); }}>
+							<div style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 12, padding: '24px 20px', width: '100%', maxWidth: 500, marginTop: 20 }}>
+								<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+									<h3 style={{ fontFamily: C.serif, fontSize: 20, fontWeight: 700, margin: 0 }}>Log Session</h3>
+									<button onClick={() => setShowLog(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.dim, padding: 4 }}><X size={18} /></button>
+								</div>
+
+								<span style={S.label}>Session Type</span>
+								<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 20 }}>
+									{[['technical', '🎯', 'Technical Drills'], ['safety', '🧠', 'Safety & Strategy'], ['match', '⚔️', 'Match Play'], ['home', '🏠', 'Home Practice']].map(([t, em, lbl]) => (
+										<button key={t} onClick={() => setSForm(f => ({ ...f, type: t }))}
+											style={{ background: sForm.type === t ? C.gold + '22' : C.bg, border: `1px solid ${sForm.type === t ? C.gold : C.border}`, borderRadius: 8, padding: '12px 8px', cursor: 'pointer', textAlign: 'center', color: sForm.type === t ? C.gold : C.dim }}>
+											<div style={{ fontSize: 20, marginBottom: 4 }}>{em}</div>
+											<div style={{ fontSize: 12, fontWeight: sForm.type === t ? 600 : 400 }}>{lbl}</div>
+										</button>
+									))}
+								</div>
+
+								{sForm.type !== 'home' && (
+									<>
+										<span style={S.label}>Drill Scores (optional — leave blank to skip)</span>
+										<div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 18 }}>
+											{DRILLS.filter(d => d.phase <= phase.id).map(d => (
+												<div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+													<div style={{ flex: 1 }}>
+														<div style={{ fontSize: 13, color: C.chalk }}>{d.name}</div>
+														<div style={{ fontSize: 10, color: C.dim }}>max: {d.max}</div>
+													</div>
+													<input type="number" placeholder="—" min={0} max={d.max}
+														value={sForm.logs[d.id] ?? ''}
+														onChange={e => setSForm(f => {
+															const v = e.target.value === '' ? undefined : parseFloat(e.target.value);
+															const logs = { ...f.logs };
+															if (v === undefined) delete logs[d.id]; else logs[d.id] = v;
+															return { ...f, logs };
+														})}
+														style={{ ...S.input, width: 68, textAlign: 'center', padding: '8px 10px' }} />
+												</div>
+											))}
+										</div>
+									</>
+								)}
+
+								{sForm.type === 'home' && (
+									<div style={{ ...S.card, background: C.bg, marginBottom: 18 }}>
+										<span style={{ ...S.label, color: C.green }}>Today's Home Practice</span>
+										{HOME.map(h => (
+											<div key={h.id} style={{ padding: '8px 0', borderBottom: `1px solid ${C.border}` }}>
+												<div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
+													<span style={{ fontSize: 13, fontWeight: 600 }}>{h.name}</span>
+													<span style={{ fontFamily: C.mono, fontSize: 10, color: C.green }}>{h.time}</span>
+												</div>
+												<p style={{ color: C.dim, fontSize: 11, margin: 0, lineHeight: 1.5 }}>{h.desc}</p>
+											</div>
+										))}
+									</div>
+								)}
+
+								<span style={S.label}>Notes (optional)</span>
+								<textarea placeholder="What worked? Pressure points? Key observations…" value={sForm.notes} onChange={e => setSForm(f => ({ ...f, notes: e.target.value }))}
+									style={{ ...S.input, height: 75, resize: 'vertical', marginBottom: 18 }} />
+
+								<button style={{ ...S.btn(), width: '100%', padding: 13, fontSize: 14 }} onClick={logSession}>Save Session</button>
+							</div>
+						</div>
+					)}
+				</div>
+			);
+		}
+
+		ReactDOM.createRoot(document.getElementById('app-root')).render(<PoolTracker />);
+	</script>
+</body>
+</html>
